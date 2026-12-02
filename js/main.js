@@ -16,6 +16,7 @@ const statusNames = {
 const favoritesStorageKey = "wrestlingHubFavorites";
 const recentStorageKey = "wrestlingHubRecentlyViewed";
 const themeStorageKey = "wrestlingHubTheme";
+const accountStorageKey = "wrestlingHubAccount";
 let favoriteIds = new Set(readStoredIds(favoritesStorageKey));
 let siteData;
 
@@ -68,6 +69,46 @@ function initializeTheme() {
     document.documentElement.dataset.theme = nextTheme;
     writeStoredValue(themeStorageKey, nextTheme);
     updateThemeButton(nextTheme);
+  });
+}
+
+function initializeRegistration() {
+  const dialog = document.getElementById("registration-dialog");
+  const openButton = document.getElementById("register-open");
+  const closeButton = document.getElementById("registration-close");
+  const form = document.getElementById("registration-form");
+  const status = document.getElementById("registration-status");
+  if (!dialog || !openButton || !closeButton || !form || !status) return;
+
+  try {
+    const account = JSON.parse(readStoredValue(accountStorageKey, "null"));
+    if (account?.name) openButton.textContent = `Аккаунт: ${account.name}`;
+  } catch {
+    // Invalid account data is ignored.
+  }
+
+  openButton.addEventListener("click", () => {
+    status.textContent = "";
+    dialog.showModal();
+  });
+
+  closeButton.addEventListener("click", () => dialog.close());
+
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+
+    const formData = new FormData(form);
+    const name = String(formData.get("name")).trim();
+    const email = String(formData.get("email")).trim();
+    writeStoredValue(accountStorageKey, JSON.stringify({ name, email }));
+    openButton.textContent = `Аккаунт: ${name}`;
+    status.textContent = "Аккаунт успешно создан в демо-режиме.";
+    form.reset();
   });
 }
 
@@ -180,6 +221,20 @@ function renderWrestlerCatalog(data) {
   const brandFilter = document.getElementById("brand-filter");
   const statusFilter = document.getElementById("status-filter");
   const resultCount = document.getElementById("wrestler-results-count");
+  const sortSelect = document.getElementById("wrestler-sort");
+  const favoritesOnly = document.getElementById("favorites-only");
+  const showMoreButton = document.getElementById("wrestler-show-more");
+
+  const pageSize = 12;
+  let visibleCount = pageSize;
+  const statusOrder = Object.keys(statusNames);
+  const sorters = {
+    name: (first, second) => first.name.localeCompare(second.name, "ru"),
+    brand: (first, second) => (first.brands[0] ?? "").localeCompare(second.brands[0] ?? "", "ru")
+      || first.name.localeCompare(second.name, "ru"),
+    status: (first, second) => statusOrder.indexOf(first.status) - statusOrder.indexOf(second.status)
+      || first.name.localeCompare(second.name, "ru")
+  };
 
   const promotions = [...new Set(data.wrestlers.map((wrestler) => wrestler.promotion))]
     .sort((first, second) => promotionLabel(first).localeCompare(promotionLabel(second), "ru"));
@@ -208,26 +263,47 @@ function renderWrestlerCatalog(data) {
       .filter((wrestler) => !promotionFilter.value || wrestler.promotion === promotionFilter.value)
       .filter((wrestler) => !brandFilter.value || wrestler.brands.includes(brandFilter.value))
       .filter((wrestler) => !statusFilter.value || wrestler.status === statusFilter.value)
-      .sort((first, second) => first.name.localeCompare(second.name, "ru"));
+      .filter((wrestler) => !favoritesOnly.checked || favoriteIds.has(wrestler.id))
+      .sort(sorters[sortSelect.value] ?? sorters.name);
+    const visibleWrestlers = filteredWrestlers.slice(0, visibleCount);
 
-    replaceList(list, filteredWrestlers, createWrestlerCard, "По вашему запросу ничего не найдено.");
-    resultCount.textContent = `Показано: ${filteredWrestlers.length} из ${data.wrestlers.length}`;
+    const emptyMessage = favoritesOnly.checked && favoriteIds.size === 0
+      ? "В избранном пока пусто. Добавь рестлера кнопкой «В избранное»."
+      : "По вашему запросу ничего не найдено.";
+    replaceList(list, visibleWrestlers, createWrestlerCard, emptyMessage);
+    resultCount.textContent = `Показано: ${visibleWrestlers.length} из ${filteredWrestlers.length}`;
+    showMoreButton.hidden = filteredWrestlers.length <= visibleWrestlers.length;
+  }
+
+  function applyFilters() {
+    visibleCount = pageSize;
+    renderResults();
   }
 
   updateBrandOptions();
   renderResults();
-  search.addEventListener("input", renderResults);
-  brandFilter.addEventListener("change", renderResults);
-  statusFilter.addEventListener("change", renderResults);
+  search.addEventListener("input", applyFilters);
+  brandFilter.addEventListener("change", applyFilters);
+  statusFilter.addEventListener("change", applyFilters);
+  sortSelect.addEventListener("change", applyFilters);
+  favoritesOnly.addEventListener("change", applyFilters);
   promotionFilter.addEventListener("change", () => {
     updateBrandOptions();
+    applyFilters();
+  });
+  showMoreButton.addEventListener("click", () => {
+    visibleCount += pageSize;
     renderResults();
+  });
+  // Если рестлера убрали из избранного при включённом фильтре — обновляем список.
+  document.addEventListener("favorites-changed", () => {
+    if (favoritesOnly.checked) renderResults();
   });
   form.addEventListener("submit", (event) => event.preventDefault());
   form.addEventListener("reset", () => {
     requestAnimationFrame(() => {
       updateBrandOptions();
-      renderResults();
+      applyFilters();
     });
   });
 }
@@ -550,6 +626,7 @@ function initializeFavoriteControls() {
       favoriteButton.setAttribute("aria-pressed", String(isFavorite));
     });
     if (siteData) renderFavorites(siteData);
+    document.dispatchEvent(new CustomEvent("favorites-changed"));
   });
 }
 
@@ -580,4 +657,5 @@ loadSiteData()
   .catch(showLoadError);
 
 initializeTheme();
+initializeRegistration();
 initializeFavoriteControls();

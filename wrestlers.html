@@ -23,7 +23,10 @@
         <li><a href="videos.html">Видео</a></li>
       </ul>
     </nav>
-    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Тема оформления" aria-pressed="false">Светлая тема</button>
+    <div class="header-actions">
+      <button id="register-open" class="header-button" type="button" aria-haspopup="dialog">Регистрация</button>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Тема оформления" aria-pressed="false">Светлая тема</button>
+    </div>
   </header>
   <main id="main-content" class="wrestlers-page">
     <h1>Рестлеры</h1>
@@ -56,17 +59,43 @@
           <option value="retired">Завершил карьеру</option>
         </select>
       </div>
+      <div class="form-field">
+        <label for="wrestler-sort">Сортировка</label>
+        <select id="wrestler-sort" name="sort">
+          <option value="name" selected>По имени</option>
+          <option value="brand">По бренду</option>
+          <option value="status">По статусу</option>
+        </select>
+      </div>
+      <div class="form-field form-field--checkbox">
+        <input id="favorites-only" name="favorites" type="checkbox">
+        <label for="favorites-only">Только избранные</label>
+      </div>
       <button type="reset">Сбросить фильтры</button>
     </form>
     <p id="wrestler-results-count" aria-live="polite"></p>
     <ul id="wrestler-list" class="wrestler-list" aria-label="Результаты поиска">
       <li>Каталог рестлеров появится здесь.</li>
     </ul>
+    <button id="wrestler-show-more" class="show-more" type="button" hidden>Показать ещё</button>
   </main>
+  <dialog id="registration-dialog" class="registration-dialog" aria-labelledby="registration-title">
+    <form id="registration-form" class="registration-form">
+      <div class="registration-dialog__header">
+        <h2 id="registration-title">Регистрация аккаунта</h2>
+        <button id="registration-close" class="registration-dialog__close" type="button" aria-label="Закрыть окно регистрации">Закрыть</button>
+      </div>
+      <div class="form-field"><label for="registration-name">Имя</label><input id="registration-name" name="name" type="text" autocomplete="name" minlength="2" maxlength="50" required></div>
+      <div class="form-field"><label for="registration-email">Email</label><input id="registration-email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
+      <div class="form-field"><label for="registration-password">Пароль</label><input id="registration-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></div>
+      <p id="registration-status" class="registration-form__status" aria-live="polite"></p>
+      <button type="submit">Создать аккаунт</button>
+    </form>
+  </dialog>
   <footer class="site-footer">
     <p>Wrestling Hub — неофициальный фан-сайт, не связанный с WWE.</p>
     <p class="site-footer__note">Составы, титулы и результаты публикуются только после проверки официальных источников.</p>
   </footer>
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/main.js?v=2"></script>
 </body>
 </html>

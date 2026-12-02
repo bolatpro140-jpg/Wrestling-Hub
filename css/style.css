@@ -322,6 +322,81 @@ button:hover {
   background: rgb(255 255 255 / 12%);
 }
 
+.header-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  width: calc(100% - 32px);
+  max-width: var(--content-width);
+  margin: 4px auto 12px;
+}
+
+.header-actions .theme-toggle {
+  margin: 0;
+}
+
+.header-button {
+  border-color: rgb(255 255 255 / 35%);
+  background: transparent;
+  color: var(--color-header-text);
+}
+
+.header-button:hover {
+  background: rgb(255 255 255 / 12%);
+}
+
+.registration-dialog {
+  width: min(calc(100% - 32px), 520px);
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 35%);
+}
+
+.registration-dialog::backdrop {
+  background: rgb(10 12 13 / 68%);
+}
+
+.registration-form {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+}
+
+.registration-dialog__header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.registration-dialog__header h2 {
+  margin-bottom: 0;
+}
+
+.registration-dialog__close {
+  min-height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.registration-dialog__close:hover {
+  background: var(--color-page);
+  color: var(--color-text);
+}
+
+.registration-form__status {
+  min-height: 24px;
+  margin: 0;
+  color: var(--color-teal);
+  font-weight: 600;
+}
+
 .favorite-toggle {
   margin-top: 8px;
   background: transparent;
@@ -331,6 +406,34 @@ button:hover {
 .favorite-toggle:hover {
   background: var(--color-accent-hover);
   color: #ffffff;
+}
+
+.form-field--checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.form-field--checkbox input {
+  width: 24px;
+  min-height: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.form-field--checkbox label {
+  color: var(--color-text);
+  font-size: 1rem;
+}
+
+.show-more {
+  display: block;
+  margin: 24px auto 0;
+}
+
+.show-more[hidden] {
+  display: none;
 }
 
 #wrestler-results-count {
@@ -429,9 +532,14 @@ button:hover {
     margin-inline: 0;
   }
 
+  .header-actions,
   .theme-toggle {
     flex-shrink: 0;
     margin: 0;
+  }
+
+  .header-actions {
+    width: auto;
   }
 
   .site-nav__list {
