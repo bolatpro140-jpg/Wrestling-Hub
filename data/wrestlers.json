@@ -1,1 +1,196 @@
-[]
+[
+  {
+    "id": "sami-zayn",
+    "name": "Sami Zayn",
+    "promotion": "wwe",
+    "brands": [
+      "SmackDown"
+    ],
+    "status": "unknown",
+    "sourceUrl": "https://www.wwe.com/superstars/sami-zayn",
+    "verifiedAt": "2026-12-08",
+    "heightImperial": "6'1\"",
+    "weightLbs": 212,
+    "hometown": "Montreal, Quebec, Canada",
+    "signatureMove": "Helluva Kick",
+    "careerHighlights": [
+      "Undisputed WWE Champion (x2)",
+      "Intercontinental Champion (x4)",
+      "United States Champion (x2)",
+      "Undisputed WWE Tag Team Champion",
+      "NXT Champion"
+    ],
+    "bio": "Канадский рестлер сирийского происхождения. По данным официального профиля WWE, на WrestleMania XL завершил 666-дневное чемпионство Гюнтера и выиграл Intercontinental Championship; на Night of Champions 2026 победил Коди Роудса и стал Undisputed WWE Champion, а через девять дней проиграл титул CM Punk."
+  },
+  {
+    "id": "roman-reigns",
+    "name": "Roman Reigns",
+    "promotion": "wwe",
+    "brands": [],
+    "status": "unknown",
+    "sourceUrl": "https://www.wwe.com/superstars/roman-reigns",
+    "verifiedAt": "2026-12-08"
+  },
+  {
+    "id": "liv-morgan",
+    "name": "Liv Morgan",
+    "promotion": "wwe",
+    "brands": [],
+    "status": "unknown",
+    "sourceUrl": "https://www.wwe.com/superstars/liv-morgan",
+    "verifiedAt": "2026-12-08"
+  },
+  {
+    "id": "tiffany-stratton",
+    "name": "Tiffany Stratton",
+    "promotion": "wwe",
+    "brands": [],
+    "status": "unknown",
+    "sourceUrl": "https://www.wwe.com/superstars/tiffany-stratton",
+    "verifiedAt": "2026-12-08"
+  },
+  {
+    "id": "ethan-page",
+    "name": "Ethan Page",
+    "promotion": "wwe",
+    "brands": [],
+    "status": "unknown",
+    "sourceUrl": "https://www.wwe.com/superstars/ethan-page",
+    "verifiedAt": "2026-12-08"
+  },
+  {
+    "id": "trick-williams",
+    "name": "Trick Williams",
+    "promotion": "wwe",
+    "brands": [],
+    "status": "unknown",
+    "sourceUrl": "https://www.wwe.com/superstars/trick-williams",
+    "verifiedAt": "2026-12-08"
+  },
+  {
+    "id": "iyo-sky",
+    "name": "IYO SKY",
+    "promotion": "wwe",
+    "brands": [],
+    "status": "unknown",
+    "sourceUrl": "https://www.wwe.com/superstars/iyo-sky",
+    "verifiedAt": "2026-12-08"
+  },
+  {
+    "id": "jacy-jayne",
+    "name": "Jacy Jayne",
+    "promotion": "wwe",
+    "brands": [],
+    "status": "unknown",
+    "sourceUrl": "https://www.wwe.com/superstars/jacy-jayne",
+    "verifiedAt": "2026-12-08"
+  },
+  {
+    "id": "penta",
+    "name": "Penta",
+    "promotion": "wwe",
+    "brands": [],
+    "status": "unknown",
+    "sourceUrl": "https://www.wwe.com/superstars/penta",
+    "verifiedAt": "2026-12-08"
+  },
+  {
+    "id": "je-von-evans",
+    "name": "Je'Von Evans",
+    "promotion": "wwe",
+    "brands": [],
+    "status": "unknown",
+    "sourceUrl": "https://www.wwe.com/superstars",
+    "verifiedAt": "2026-12-08"
+  },
+  {
+    "id": "talla-tonga",
+    "name": "Talla Tonga",
+    "promotion": "wwe",
+    "brands": [],
+    "status": "unknown",
+    "sourceUrl": "https://www.wwe.com/superstars/talla-tonga",
+    "verifiedAt": "2026-12-08"
+  },
+  {
+    "id": "alexa-bliss",
+    "name": "Alexa Bliss",
+    "promotion": "wwe",
+    "brands": [],
+    "status": "unknown",
+    "sourceUrl": "https://www.wwe.com/superstars/alexa-bliss",
+    "verifiedAt": "2026-12-08"
+  },
+  {
+    "id": "tatum-paxley",
+    "name": "Tatum Paxley",
+    "promotion": "wwe",
+    "brands": [],
+    "status": "unknown",
+    "sourceUrl": "https://www.wwe.com/superstars",
+    "verifiedAt": "2026-12-08"
+  },
+  {
+    "id": "grayson-waller",
+    "name": "Grayson Waller",
+    "promotion": "wwe",
+    "brands": [],
+    "status": "unknown",
+    "sourceUrl": "https://www.wwe.com/superstars/grayson-waller",
+    "verifiedAt": "2026-12-08"
+  },
+  {
+    "id": "kelani-jordan",
+    "name": "Kelani Jordan",
+    "promotion": "wwe",
+    "brands": [],
+    "status": "unknown",
+    "sourceUrl": "https://www.wwe.com/superstars/kelani-jordan",
+    "verifiedAt": "2026-12-08"
+  },
+  {
+    "id": "jackson-drake",
+    "name": "Jackson Drake",
+    "promotion": "wwe",
+    "brands": [],
+    "status": "unknown",
+    "sourceUrl": "https://www.wwe.com/superstars/jackson-drake",
+    "verifiedAt": "2026-12-08"
+  },
+  {
+    "id": "izzi-dame",
+    "name": "Izzi Dame",
+    "promotion": "wwe",
+    "brands": [],
+    "status": "unknown",
+    "sourceUrl": "https://www.wwe.com/superstars/izzi-dame",
+    "verifiedAt": "2026-12-08"
+  },
+  {
+    "id": "brad-baylor",
+    "name": "Brad Baylor",
+    "promotion": "wwe",
+    "brands": [],
+    "status": "unknown",
+    "sourceUrl": "https://www.wwe.com/superstars/brad-baylor",
+    "verifiedAt": "2026-12-08"
+  },
+  {
+    "id": "harlem-lewis",
+    "name": "Harlem Lewis",
+    "promotion": "wwe",
+    "brands": [],
+    "status": "unknown",
+    "sourceUrl": "https://www.wwe.com/superstars/harlem-lewis",
+    "verifiedAt": "2026-12-08"
+  },
+  {
+    "id": "nikkita-lyons",
+    "name": "Nikkita Lyons",
+    "promotion": "wwe",
+    "brands": [],
+    "status": "unknown",
+    "sourceUrl": "https://www.wwe.com/superstars/nikkita-lyons",
+    "verifiedAt": "2026-12-08"
+  }
+]

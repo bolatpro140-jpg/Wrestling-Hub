@@ -10,7 +10,8 @@ const statusNames = {
   active: "Активен",
   "part-time": "Выступает время от времени",
   inactive: "Не выступает",
-  retired: "Завершил карьеру"
+  retired: "Завершил карьеру",
+  unknown: "Статус: нет данных"
 };
 
 const favoritesStorageKey = "wrestlingHubFavorites";
@@ -125,7 +126,7 @@ function renderSourceStatus(sourceStatus) {
 
   const notice = createElement("aside", undefined, "source-status");
   notice.setAttribute("role", "status");
-  const heading = createElement("strong", "Актуальные данные не подтверждены");
+  const heading = createElement("strong", sourceStatus.status === "partial" ? "Данные загружены частично" : "Актуальные данные не подтверждены");
   const message = createElement("p", sourceStatus.message);
   const checkedAt = createElement("p", `Последняя проверка: ${formatDate(sourceStatus.checkedAt)}`);
   const sourceList = createElement("ul");
@@ -161,12 +162,21 @@ function promotionLabel(promotion) {
 }
 
 function formatDate(value) {
+  if (!value) return "Нет данных";
   const date = new Date(`${value.slice(0, 10)}T12:00:00`);
   return new Intl.DateTimeFormat("ru-RU", {
     day: "numeric",
     month: "long",
     year: "numeric"
   }).format(date);
+}
+
+function brandsLabel(wrestler) {
+  return wrestler.brands?.length ? wrestler.brands.join(", ") : "бренд: нет данных";
+}
+
+function initials(name) {
+  return name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 }
 
 function findWrestler(data, wrestlerId) {
@@ -191,11 +201,14 @@ function createSourceLink(record, label = "Официальный источни
 
 function createWrestlerCard(wrestler) {
   const item = createElement("li", undefined, "wrestler-card");
+  const avatar = createElement("span", initials(wrestler.name), "wrestler-card__avatar");
+  avatar.setAttribute("aria-hidden", "true");
+  item.append(avatar);
   const heading = createElement("h2");
   heading.append(createWrestlerLink(wrestler));
   const details = createElement(
     "p",
-    `${promotionLabel(wrestler.promotion)} · ${wrestler.brands.join(", ")} · ${statusNames[wrestler.status]}`
+    `${promotionLabel(wrestler.promotion)} · ${brandsLabel(wrestler)} · ${statusNames[wrestler.status]}`
   );
   const favoriteButton = createElement(
     "button",
@@ -230,7 +243,7 @@ function renderWrestlerCatalog(data) {
   const statusOrder = Object.keys(statusNames);
   const sorters = {
     name: (first, second) => first.name.localeCompare(second.name, "ru"),
-    brand: (first, second) => (first.brands[0] ?? "").localeCompare(second.brands[0] ?? "", "ru")
+    brand: (first, second) => (first.brands?.[0] ?? "").localeCompare(second.brands?.[0] ?? "", "ru")
       || first.name.localeCompare(second.name, "ru"),
     status: (first, second) => statusOrder.indexOf(first.status) - statusOrder.indexOf(second.status)
       || first.name.localeCompare(second.name, "ru")
@@ -248,7 +261,7 @@ function renderWrestlerCatalog(data) {
     const promotion = promotionFilter.value;
     const brands = [...new Set(data.wrestlers
       .filter((wrestler) => !promotion || wrestler.promotion === promotion)
-      .flatMap((wrestler) => wrestler.brands))]
+      .flatMap((wrestler) => wrestler.brands ?? []))]
       .sort((first, second) => first.localeCompare(second, "ru"));
 
     brandFilter.replaceChildren(new Option("Все бренды", ""));
@@ -261,7 +274,7 @@ function renderWrestlerCatalog(data) {
     const filteredWrestlers = data.wrestlers
       .filter((wrestler) => wrestler.name.toLocaleLowerCase("ru").includes(query))
       .filter((wrestler) => !promotionFilter.value || wrestler.promotion === promotionFilter.value)
-      .filter((wrestler) => !brandFilter.value || wrestler.brands.includes(brandFilter.value))
+      .filter((wrestler) => !brandFilter.value || (wrestler.brands ?? []).includes(brandFilter.value))
       .filter((wrestler) => !statusFilter.value || wrestler.status === statusFilter.value)
       .filter((wrestler) => !favoritesOnly.checked || favoriteIds.has(wrestler.id))
       .sort(sorters[sortSelect.value] ?? sorters.name);
@@ -328,7 +341,7 @@ function renderWrestlerProfile(data) {
   const heading = createElement("h1", wrestler.name);
   const details = createElement(
     "p",
-    `${promotionLabel(wrestler.promotion)} · ${wrestler.brands.join(", ")} · ${statusNames[wrestler.status]}`
+    `${promotionLabel(wrestler.promotion)} · ${brandsLabel(wrestler)} · ${statusNames[wrestler.status]}`
   );
   const favoriteButton = createElement(
     "button",
@@ -339,6 +352,26 @@ function renderWrestlerProfile(data) {
   favoriteButton.dataset.favoriteId = wrestler.id;
   favoriteButton.setAttribute("aria-pressed", String(favoriteIds.has(wrestler.id)));
   profile.append(heading, details, favoriteButton);
+
+  const facts = createElement("dl", undefined, "profile-facts");
+  [
+    ["Рост", wrestler.heightImperial],
+    ["Вес", wrestler.weightLbs ? `${wrestler.weightLbs} lbs` : null],
+    ["Родной город", wrestler.hometown],
+    ["Фирменный приём", wrestler.signatureMove],
+    ["Дата рождения", wrestler.birthDate ? formatDate(wrestler.birthDate) : null]
+  ].forEach(([label, value]) => {
+    facts.append(createElement("dt", label), createElement("dd", value || "Нет данных"));
+  });
+  profile.append(facts);
+
+  if (wrestler.careerHighlights?.length) {
+    const highlights = createElement("ul", undefined, "profile-highlights");
+    wrestler.careerHighlights.forEach((text) => highlights.append(createElement("li", text)));
+    profile.append(createElement("h2", "Достижения"), highlights);
+  }
+  profile.append(createElement("h2", "Биография"), createElement("p", wrestler.bio || "Нет данных"));
+  profile.append(createElement("p", `Дата проверки: ${formatDate(wrestler.verifiedAt)}`, "profile-verified"));
   const sourceLink = createSourceLink(wrestler);
   if (sourceLink) profile.append(sourceLink);
   addRecentlyViewed(wrestler.id);
@@ -352,7 +385,7 @@ function renderWrestlerProfile(data) {
     titleHistory,
     ({ championship, reign }) => createElement(
       "li",
-      `${championship.name}: ${formatDate(reign.startedAt)}${reign.endedAt ? ` – ${formatDate(reign.endedAt)}` : " – по настоящее время"}`
+      `${championship.name}: ${reign.endedAt ? `${formatDate(reign.startedAt)} – ${formatDate(reign.endedAt)}` : `действующий чемпион, дата завоевания: ${formatDate(reign.startedAt)}`}`
     ),
     "Титульных периодов пока нет."
   );

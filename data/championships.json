@@ -1,1 +1,382 @@
-[]
+[
+  {
+    "id": "undisputed-wwe-championship",
+    "name": "Undisputed WWE Championship",
+    "promotion": "wwe",
+    "brand": "WWE",
+    "category": "world",
+    "status": "active",
+    "sourceUrl": "https://www.wwe.com/titlehistory/wwe-championship",
+    "verifiedAt": "2026-12-08",
+    "reigns": [
+      {
+        "championIds": [
+          "sami-zayn"
+        ],
+        "startedAt": null,
+        "endedAt": null,
+        "sourceUrl": "https://www.wwe.com/superstars",
+        "verifiedAt": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "id": "world-heavyweight-championship",
+    "name": "World Heavyweight Championship",
+    "promotion": "wwe",
+    "brand": "WWE",
+    "category": "world",
+    "status": "active",
+    "sourceUrl": "https://www.wwe.com/classics/titlehistory/world-heavyweight-championship",
+    "verifiedAt": "2026-12-08",
+    "reigns": [
+      {
+        "championIds": [
+          "roman-reigns"
+        ],
+        "startedAt": null,
+        "endedAt": null,
+        "sourceUrl": "https://www.wwe.com/superstars",
+        "verifiedAt": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "id": "womens-world-championship",
+    "name": "Women's World Championship",
+    "promotion": "wwe",
+    "brand": "WWE",
+    "category": "women",
+    "status": "active",
+    "sourceUrl": "https://www.wwe.com/titlehistory/smackdown-womens-championship",
+    "verifiedAt": "2026-12-08",
+    "reigns": [
+      {
+        "championIds": [
+          "liv-morgan"
+        ],
+        "startedAt": null,
+        "endedAt": null,
+        "sourceUrl": "https://www.wwe.com/superstars",
+        "verifiedAt": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "id": "wwe-womens-championship",
+    "name": "WWE Women's Championship",
+    "promotion": "wwe",
+    "brand": "WWE",
+    "category": "women",
+    "status": "active",
+    "sourceUrl": "https://www.wwe.com/classics/titlehistory/wwe-womens-championship",
+    "verifiedAt": "2026-12-08",
+    "reigns": [
+      {
+        "championIds": [
+          "tiffany-stratton"
+        ],
+        "startedAt": null,
+        "endedAt": null,
+        "sourceUrl": "https://www.wwe.com/superstars",
+        "verifiedAt": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "id": "intercontinental-championship",
+    "name": "Intercontinental Championship",
+    "promotion": "wwe",
+    "brand": "WWE",
+    "category": "midcard",
+    "status": "active",
+    "sourceUrl": "https://www.wwe.com/titlehistory/intercontinental-championship",
+    "verifiedAt": "2026-12-08",
+    "reigns": [
+      {
+        "championIds": [
+          "ethan-page"
+        ],
+        "startedAt": null,
+        "endedAt": null,
+        "sourceUrl": "https://www.wwe.com/superstars",
+        "verifiedAt": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "id": "united-states-championship",
+    "name": "United States Championship",
+    "promotion": "wwe",
+    "brand": "WWE",
+    "category": "midcard",
+    "status": "active",
+    "sourceUrl": "https://www.wwe.com/titlehistory/united-states-championship",
+    "verifiedAt": "2026-12-08",
+    "reigns": [
+      {
+        "championIds": [
+          "trick-williams"
+        ],
+        "startedAt": null,
+        "endedAt": null,
+        "sourceUrl": "https://www.wwe.com/superstars",
+        "verifiedAt": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "id": "womens-intercontinental-championship",
+    "name": "Women's Intercontinental Championship",
+    "promotion": "wwe",
+    "brand": "WWE",
+    "category": "women",
+    "status": "active",
+    "sourceUrl": "https://www.wwe.com/classics/titlehistory/womens-intercontinental-championship",
+    "verifiedAt": "2026-12-08",
+    "reigns": [
+      {
+        "championIds": [
+          "iyo-sky"
+        ],
+        "startedAt": null,
+        "endedAt": null,
+        "sourceUrl": "https://www.wwe.com/superstars",
+        "verifiedAt": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "id": "womens-united-states-championship",
+    "name": "Women's United States Championship",
+    "promotion": "wwe",
+    "brand": "WWE",
+    "category": "women",
+    "status": "active",
+    "sourceUrl": "https://www.wwe.com/classics/titlehistory/womens-united-states-championship",
+    "verifiedAt": "2026-12-08",
+    "reigns": [
+      {
+        "championIds": [
+          "jacy-jayne"
+        ],
+        "startedAt": null,
+        "endedAt": null,
+        "sourceUrl": "https://www.wwe.com/superstars",
+        "verifiedAt": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "id": "world-tag-team-championship",
+    "name": "World Tag Team Championship",
+    "promotion": "wwe",
+    "brand": "WWE",
+    "category": "tag",
+    "status": "active",
+    "sourceUrl": "https://www.wwe.com/titlehistory/raw-tag-team-championship",
+    "verifiedAt": "2026-12-08",
+    "reigns": [
+      {
+        "championIds": [
+          "penta",
+          "je-von-evans"
+        ],
+        "startedAt": null,
+        "endedAt": null,
+        "sourceUrl": "https://www.wwe.com/superstars",
+        "verifiedAt": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "id": "wwe-tag-team-championship",
+    "name": "WWE Tag Team Championship",
+    "promotion": "wwe",
+    "brand": "WWE",
+    "category": "tag",
+    "status": "active",
+    "sourceUrl": "https://www.wwe.com/classics/titlehistory/wwe-tag-team-championship",
+    "verifiedAt": "2026-12-08",
+    "reigns": [
+      {
+        "championIds": [
+          "talla-tonga"
+        ],
+        "startedAt": null,
+        "endedAt": null,
+        "sourceUrl": "https://www.wwe.com/superstars",
+        "verifiedAt": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "id": "wwe-womens-tag-team-championship",
+    "name": "WWE Women's Tag Team Championship",
+    "promotion": "wwe",
+    "brand": "WWE",
+    "category": "tag",
+    "status": "active",
+    "sourceUrl": "https://www.wwe.com/classics/titlehistory/wwe-womens-tag-team-championship",
+    "verifiedAt": "2026-12-08",
+    "reigns": [
+      {
+        "championIds": [
+          "alexa-bliss",
+          "tatum-paxley"
+        ],
+        "startedAt": null,
+        "endedAt": null,
+        "sourceUrl": "https://www.wwe.com/superstars",
+        "verifiedAt": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "id": "nxt-championship",
+    "name": "NXT Championship",
+    "promotion": "wwe",
+    "brand": "NXT",
+    "category": "nxt",
+    "status": "active",
+    "sourceUrl": "https://www.wwe.com/titlehistory/nxt-championship",
+    "verifiedAt": "2026-12-08",
+    "reigns": [
+      {
+        "championIds": [
+          "grayson-waller"
+        ],
+        "startedAt": null,
+        "endedAt": null,
+        "sourceUrl": "https://www.wwe.com/superstars",
+        "verifiedAt": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "id": "nxt-womens-championship",
+    "name": "NXT Women's Championship",
+    "promotion": "wwe",
+    "brand": "NXT",
+    "category": "nxt",
+    "status": "active",
+    "sourceUrl": "https://www.wwe.com/titlehistory/nxt-womens-championship",
+    "verifiedAt": "2026-12-08",
+    "reigns": [
+      {
+        "championIds": [
+          "kelani-jordan"
+        ],
+        "startedAt": null,
+        "endedAt": null,
+        "sourceUrl": "https://www.wwe.com/superstars",
+        "verifiedAt": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "id": "nxt-north-american-championship",
+    "name": "NXT North American Championship",
+    "promotion": "wwe",
+    "brand": "NXT",
+    "category": "nxt",
+    "status": "active",
+    "sourceUrl": "https://www.wwe.com/titlehistory/nxt-north-american-championship",
+    "verifiedAt": "2026-12-08",
+    "reigns": [
+      {
+        "championIds": [
+          "jackson-drake"
+        ],
+        "startedAt": null,
+        "endedAt": null,
+        "sourceUrl": "https://www.wwe.com/superstars",
+        "verifiedAt": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "id": "nxt-womens-north-american-championship",
+    "name": "NXT Women's North American Championship",
+    "promotion": "wwe",
+    "brand": "NXT",
+    "category": "nxt",
+    "status": "active",
+    "sourceUrl": "https://www.wwe.com/classics/titlehistory/nxt-womens-north-american-championship",
+    "verifiedAt": "2026-12-08",
+    "reigns": [
+      {
+        "championIds": [
+          "izzi-dame"
+        ],
+        "startedAt": null,
+        "endedAt": null,
+        "sourceUrl": "https://www.wwe.com/superstars",
+        "verifiedAt": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "id": "nxt-tag-team-championship",
+    "name": "NXT Tag Team Championship",
+    "promotion": "wwe",
+    "brand": "NXT",
+    "category": "nxt",
+    "status": "active",
+    "sourceUrl": "https://www.wwe.com/titlehistory/nxt-tag-team-championship",
+    "verifiedAt": "2026-12-08",
+    "reigns": [
+      {
+        "championIds": [
+          "brad-baylor"
+        ],
+        "startedAt": null,
+        "endedAt": null,
+        "sourceUrl": "https://www.wwe.com/superstars",
+        "verifiedAt": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "id": "evolve-mens-championship",
+    "name": "Evolve Men's Championship",
+    "promotion": "wwe",
+    "brand": "NXT",
+    "category": "nxt",
+    "status": "active",
+    "sourceUrl": "https://www.wwe.com/classics/titlehistory/evolve-men-s-championship",
+    "verifiedAt": "2026-12-08",
+    "reigns": [
+      {
+        "championIds": [
+          "harlem-lewis"
+        ],
+        "startedAt": null,
+        "endedAt": null,
+        "sourceUrl": "https://www.wwe.com/superstars",
+        "verifiedAt": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "id": "evolve-womens-championship",
+    "name": "Evolve Women's Championship",
+    "promotion": "wwe",
+    "brand": "NXT",
+    "category": "nxt",
+    "status": "active",
+    "sourceUrl": "https://www.wwe.com/classics/titlehistory/evolve-women%E2%80%99s-championship",
+    "verifiedAt": "2026-12-08",
+    "reigns": [
+      {
+        "championIds": [
+          "nikkita-lyons"
+        ],
+        "startedAt": null,
+        "endedAt": null,
+        "sourceUrl": "https://www.wwe.com/superstars",
+        "verifiedAt": "2026-12-08"
+      }
+    ]
+  }
+]

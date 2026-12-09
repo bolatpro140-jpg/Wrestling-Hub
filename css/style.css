@@ -593,3 +593,38 @@ button:hover {
     transition-duration: 0.01ms !important;
   }
 }
+
+.wrestler-card__avatar {
+  display: inline-flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--color-header);
+  color: var(--color-header-text);
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.profile-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 16px 0;
+}
+
+.profile-facts dt {
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+.profile-facts dd {
+  margin: 0;
+}
+
+.profile-verified {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
