@@ -26,28 +26,69 @@
     "id": "roman-reigns",
     "name": "Roman Reigns",
     "promotion": "wwe",
-    "brands": [],
+    "brands": [
+      "RAW"
+    ],
     "status": "unknown",
     "sourceUrl": "https://www.wwe.com/superstars/roman-reigns",
-    "verifiedAt": "2026-12-08"
+    "verifiedAt": "2026-12-09",
+    "heightImperial": "6'3\"",
+    "weightLbs": 265,
+    "hometown": "Pensacola, Fla.",
+    "signatureMove": "Spear; Superman Punch; Guillotine",
+    "careerHighlights": [
+      "WWE Champion (x4)",
+      "World Heavyweight Champion",
+      "Universal Champion (x2)",
+      "2026 Men's Crown Jewel Champion",
+      "Intercontinental Champion",
+      "United States Champion",
+      "WWE Tag Team Champion",
+      "2015 & 2026 Royal Rumble Match winner"
+    ],
+    "bio": "По данным официального профиля WWE: участник The Shield, впоследствии лидер The Bloodline и самый долгий обладатель Universal Championship. В 2026 году выиграл Royal Rumble и победил CM Punk на WrestleMania 42; на момент проверки выступает на RAW как обладатель World Heavyweight Championship."
   },
   {
     "id": "liv-morgan",
     "name": "Liv Morgan",
     "promotion": "wwe",
-    "brands": [],
+    "brands": [
+      "RAW"
+    ],
     "status": "unknown",
     "sourceUrl": "https://www.wwe.com/superstars/liv-morgan",
-    "verifiedAt": "2026-12-08"
+    "verifiedAt": "2026-12-09",
+    "heightImperial": "5'3\"",
+    "hometown": "Elmwood Park, N.J.",
+    "signatureMove": "Oblivion",
+    "careerHighlights": [
+      "2024 WWE Women's Crown Jewel Champion",
+      "Women's World Champion (x3)",
+      "WWE Women's Tag Team Champion (x4)",
+      "2022 Women's Money in the Bank winner",
+      "2026 Women's Royal Rumble Winner"
+    ],
+    "bio": "По данным официального профиля WWE: бывшая чирлидерша, начинала на основном ростере в The Riott Squad. В 2022 году выиграла Money in the Bank и сразу забрала титул чемпионки SmackDown, четыре раза завоёвывала женские командные титулы в паре с Raquel Rodriguez. В 2026 году выиграла Royal Rumble и на WrestleMania 42 победила Stephanie Vaquer, став чемпионкой Women's World Championship."
   },
   {
     "id": "tiffany-stratton",
     "name": "Tiffany Stratton",
     "promotion": "wwe",
-    "brands": [],
+    "brands": [
+      "SmackDown"
+    ],
     "status": "unknown",
     "sourceUrl": "https://www.wwe.com/superstars/tiffany-stratton",
-    "verifiedAt": "2026-12-08"
+    "verifiedAt": "2026-12-09",
+    "hometown": "Minneapolis, Minnesota",
+    "signatureMove": "Prettiest Moonsault Ever",
+    "careerHighlights": [
+      "WWE Women's Champion (x2)",
+      "Women's United States Champion",
+      "Women's Money in the Bank winner (2024, 2026)",
+      "NXT Women's Champion"
+    ],
+    "bio": "По данным официального профиля WWE: гимнастка, входившая в сборную США 2016 года. Доминировала в NXT как чемпионка NXT Women's Championship, после Royal Rumble 2024 перешла на SmackDown и в том же году выиграла Money in the Bank. В начале 2025 года обналичила контракт и стала чемпионкой, позже завоевала и женский титул США, победив Giulia."
   },
   {
     "id": "ethan-page",

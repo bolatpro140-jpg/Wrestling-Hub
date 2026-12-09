@@ -17,7 +17,9 @@ const statusNames = {
 const favoritesStorageKey = "wrestlingHubFavorites";
 const recentStorageKey = "wrestlingHubRecentlyViewed";
 const themeStorageKey = "wrestlingHubTheme";
-const accountStorageKey = "wrestlingHubAccount";
+const usersStorageKey = "wrestlingHubUsers";
+const sessionStorageKey = "wrestlingHubSession";
+const viewStorageKey = "wrestlingHubCatalogView";
 let favoriteIds = new Set(readStoredIds(favoritesStorageKey));
 let siteData;
 
@@ -73,44 +75,185 @@ function initializeTheme() {
   });
 }
 
-function initializeRegistration() {
-  const dialog = document.getElementById("registration-dialog");
-  const openButton = document.getElementById("register-open");
-  const closeButton = document.getElementById("registration-close");
-  const form = document.getElementById("registration-form");
-  const status = document.getElementById("registration-status");
-  if (!dialog || !openButton || !closeButton || !form || !status) return;
+function showToast(message, type = "success") {
+  let region = document.getElementById("toast-region");
+  if (!region) {
+    region = createElement("div", undefined, "toast-region");
+    region.id = "toast-region";
+    region.setAttribute("aria-live", "polite");
+    document.body.append(region);
+  }
+  const toast = createElement("p", message, `toast toast--${type}`);
+  region.append(toast);
+  setTimeout(() => toast.remove(), 4000);
+}
 
+function readUsers() {
   try {
-    const account = JSON.parse(readStoredValue(accountStorageKey, "null"));
-    if (account?.name) openButton.textContent = `Аккаунт: ${account.name}`;
+    const users = JSON.parse(readStoredValue(usersStorageKey, "[]"));
+    return Array.isArray(users) ? users : [];
   } catch {
-    // Invalid account data is ignored.
+    return [];
+  }
+}
+
+function toHex(bytes) {
+  return [...new Uint8Array(bytes)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function hashPassword(password, saltHex) {
+  const salt = Uint8Array.from(saltHex.match(/../g).map((pair) => parseInt(pair, 16)));
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 210000, hash: "SHA-256" }, key, 256);
+  return toHex(bits);
+}
+
+function currentUser() {
+  const email = readStoredValue(sessionStorageKey, "");
+  return readUsers().find((user) => user.email === email) ?? null;
+}
+
+function initializeAccount() {
+  let actions = document.querySelector(".header-actions");
+  if (!actions) {
+    const header = document.querySelector(".site-header");
+    if (!header) return;
+    actions = createElement("div", undefined, "header-actions");
+    const theme = document.getElementById("theme-toggle");
+    if (theme) actions.append(theme);
+    header.append(actions);
   }
 
-  openButton.addEventListener("click", () => {
-    status.textContent = "";
+  const button = createElement("button", "Войти", "header-button");
+  button.id = "account-open";
+  button.type = "button";
+  button.setAttribute("aria-haspopup", "dialog");
+  actions.prepend(button);
+
+  const dialog = createElement("dialog", undefined, "registration-dialog");
+  dialog.setAttribute("aria-labelledby", "account-title");
+  document.body.append(dialog);
+
+  function refreshButton() {
+    const user = currentUser();
+    button.textContent = user ? `Аккаунт: ${user.name}` : "Войти";
+  }
+
+  function field(id, label, type, attributes = {}) {
+    const wrapper = createElement("div", undefined, "form-field");
+    const labelElement = createElement("label", label);
+    labelElement.htmlFor = id;
+    const input = createElement("input");
+    input.id = id;
+    input.name = id;
+    input.type = type;
+    Object.entries(attributes).forEach(([name, value]) => input.setAttribute(name, value));
+    wrapper.append(labelElement, input);
+    return wrapper;
+  }
+
+  function render(mode) {
+    const user = currentUser();
+    const form = createElement("form", undefined, "registration-form");
+    const header = createElement("div", undefined, "registration-dialog__header");
+    const title = createElement("h2", user ? "Мой аккаунт" : mode === "login" ? "Вход" : "Регистрация");
+    title.id = "account-title";
+    const close = createElement("button", "Закрыть", "registration-dialog__close");
+    close.type = "button";
+    close.addEventListener("click", () => dialog.close());
+    header.append(title, close);
+    const status = createElement("p", undefined, "registration-form__status");
+    status.setAttribute("aria-live", "polite");
+    const note = createElement(
+      "p",
+      "Демо-режим: данные хранятся только в этом браузере (LocalStorage). Пароль хранится в виде соли и PBKDF2-хэша, но без сервера это не заменяет настоящую авторизацию.",
+      "account-note"
+    );
+    form.append(header);
+
+    if (user) {
+      form.append(field("account-name", "Имя", "text", { minlength: 2, maxlength: 50, required: "", value: user.name }));
+      const email = createElement("p", `Email: ${user.email}`);
+      const save = createElement("button", "Сохранить имя");
+      save.type = "submit";
+      const logout = createElement("button", "Выйти");
+      logout.type = "button";
+      logout.addEventListener("click", () => {
+        writeStoredValue(sessionStorageKey, "");
+        refreshButton();
+        dialog.close();
+        showToast("Вы вышли из аккаунта");
+      });
+      form.append(email, status, save, document.createTextNode(" "), logout, note);
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        const name = form.elements["account-name"].value.trim();
+        const users = readUsers().map((entry) => (entry.email === user.email ? { ...entry, name } : entry));
+        writeStoredValue(usersStorageKey, JSON.stringify(users));
+        refreshButton();
+        showToast("Имя обновлено");
+      });
+    } else {
+      if (mode === "register") form.append(field("account-name", "Имя", "text", { minlength: 2, maxlength: 50, required: "", autocomplete: "name" }));
+      form.append(
+        field("account-email", "Email", "email", { maxlength: 254, required: "", autocomplete: "email" }),
+        field("account-password", "Пароль", "password", { minlength: 8, maxlength: 128, required: "", autocomplete: mode === "login" ? "current-password" : "new-password" })
+      );
+      const submit = createElement("button", mode === "login" ? "Войти" : "Создать аккаунт");
+      submit.type = "submit";
+      const switcher = createElement("button", mode === "login" ? "Нет аккаунта? Регистрация" : "Уже есть аккаунт? Войти", "account-switch");
+      switcher.type = "button";
+      switcher.addEventListener("click", () => render(mode === "login" ? "register" : "login"));
+      form.append(status, submit, switcher, note);
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        if (!globalThis.crypto?.subtle) {
+          status.textContent = "Хэширование недоступно: откройте сайт через HTTPS или localhost.";
+          showToast("Не удалось выполнить действие", "error");
+          return;
+        }
+        const email = form.elements["account-email"].value.trim().toLowerCase();
+        const password = form.elements["account-password"].value;
+        const users = readUsers();
+        const existing = users.find((entry) => entry.email === email);
+        if (mode === "register") {
+          if (existing) {
+            status.textContent = "Аккаунт с таким email уже есть.";
+            showToast("Email уже зарегистрирован", "error");
+            return;
+          }
+          const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+          const name = form.elements["account-name"].value.trim();
+          users.push({ email, name, salt, hash: await hashPassword(password, salt) });
+          writeStoredValue(usersStorageKey, JSON.stringify(users));
+          writeStoredValue(sessionStorageKey, email);
+          showToast("Аккаунт создан в демо-режиме");
+        } else {
+          if (!existing || (await hashPassword(password, existing.salt)) !== existing.hash) {
+            status.textContent = "Неверный email или пароль.";
+            showToast("Не удалось войти", "error");
+            return;
+          }
+          writeStoredValue(sessionStorageKey, email);
+          showToast("Вы вошли в аккаунт");
+        }
+        refreshButton();
+        dialog.close();
+      });
+    }
+    dialog.replaceChildren(form);
+  }
+
+  button.addEventListener("click", () => {
+    render(currentUser() ? "profile" : "login");
     dialog.showModal();
   });
-
-  closeButton.addEventListener("click", () => dialog.close());
-
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });
-
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (!form.reportValidity()) return;
-
-    const formData = new FormData(form);
-    const name = String(formData.get("name")).trim();
-    const email = String(formData.get("email")).trim();
-    writeStoredValue(accountStorageKey, JSON.stringify({ name, email }));
-    openButton.textContent = `Аккаунт: ${name}`;
-    status.textContent = "Аккаунт успешно создан в демо-режиме.";
-    form.reset();
-  });
+  refreshButton();
 }
 
 function createElement(tagName, text, className) {
@@ -224,6 +367,11 @@ function createWrestlerCard(wrestler) {
   return item;
 }
 
+function countActiveTitles(data, wrestlerId) {
+  return data.championships.filter((title) => title.status === "active"
+    && title.reigns.some((reign) => reign.endedAt === null && reign.championIds.includes(wrestlerId))).length;
+}
+
 function renderWrestlerCatalog(data) {
   const list = document.getElementById("wrestler-list");
   const form = document.querySelector(".wrestlers-page__filters");
@@ -244,6 +392,8 @@ function renderWrestlerCatalog(data) {
   const sorters = {
     name: (first, second) => first.name.localeCompare(second.name, "ru"),
     brand: (first, second) => (first.brands?.[0] ?? "").localeCompare(second.brands?.[0] ?? "", "ru")
+      || first.name.localeCompare(second.name, "ru"),
+    titles: (first, second) => countActiveTitles(data, second.id) - countActiveTitles(data, first.id)
       || first.name.localeCompare(second.name, "ru"),
     status: (first, second) => statusOrder.indexOf(first.status) - statusOrder.indexOf(second.status)
       || first.name.localeCompare(second.name, "ru")
@@ -292,6 +442,18 @@ function renderWrestlerCatalog(data) {
     visibleCount = pageSize;
     renderResults();
   }
+
+  const gridButton = document.getElementById("view-grid");
+  const listButton = document.getElementById("view-list");
+  function setView(view) {
+    list.classList.toggle("wrestler-list--rows", view === "list");
+    gridButton?.setAttribute("aria-pressed", String(view !== "list"));
+    listButton?.setAttribute("aria-pressed", String(view === "list"));
+    writeStoredValue(viewStorageKey, view);
+  }
+  gridButton?.addEventListener("click", () => setView("grid"));
+  listButton?.addEventListener("click", () => setView("list"));
+  setView(readStoredValue(viewStorageKey, "grid") === "list" ? "list" : "grid");
 
   updateBrandOptions();
   renderResults();
@@ -351,7 +513,9 @@ function renderWrestlerProfile(data) {
   favoriteButton.type = "button";
   favoriteButton.dataset.favoriteId = wrestler.id;
   favoriteButton.setAttribute("aria-pressed", String(favoriteIds.has(wrestler.id)));
-  profile.append(heading, details, favoriteButton);
+  const compareLink = createElement("a", "Сравнить с другим рестлером");
+  compareLink.href = `compare.html?a=${encodeURIComponent(wrestler.id)}`;
+  profile.append(heading, details, favoriteButton, document.createTextNode(" "), compareLink);
 
   const facts = createElement("dl", undefined, "profile-facts");
   [
@@ -652,6 +816,8 @@ function initializeFavoriteControls() {
       favoriteIds.add(wrestlerId);
     }
     writeStoredValue(favoritesStorageKey, JSON.stringify([...favoriteIds]));
+    const favoriteName = siteData ? findWrestler(siteData, wrestlerId)?.name : null;
+    showToast(`${favoriteName ?? "Рестлер"}: ${favoriteIds.has(wrestlerId) ? "добавлен в избранное" : "убран из избранного"}`);
 
     document.querySelectorAll("[data-favorite-id]").forEach((favoriteButton) => {
       const isFavorite = favoriteIds.has(favoriteButton.dataset.favoriteId);
@@ -663,8 +829,136 @@ function initializeFavoriteControls() {
   });
 }
 
+function initializeGlobalSearch(data) {
+  const input = document.getElementById("global-search-input");
+  const results = document.getElementById("global-search-results");
+  if (!input || !results) return;
+
+  const entries = [
+    ...data.wrestlers.map((item) => ({ kind: "Рестлер", title: item.name, href: `wrestler.html?id=${encodeURIComponent(item.id)}` })),
+    ...data.championships.map((item) => ({ kind: "Титул", title: item.name, href: "championships.html" })),
+    ...data.factions.map((item) => ({ kind: "Группировка", title: item.name, href: "factions.html" })),
+    ...data.events.map((item) => ({ kind: "Событие", title: item.name, href: `event.html?id=${encodeURIComponent(item.id)}` }))
+  ];
+
+  function close() {
+    results.hidden = true;
+    results.replaceChildren();
+  }
+
+  function update() {
+    const query = input.value.trim().toLocaleLowerCase("ru");
+    if (query.length < 2) return close();
+
+    const found = entries.filter((entry) => entry.title.toLocaleLowerCase("ru").includes(query)).slice(0, 8);
+    results.replaceChildren();
+    if (found.length === 0) {
+      results.append(createElement("li", "Ничего не найдено", "global-search__empty"));
+    }
+    found.forEach((entry) => {
+      const item = createElement("li");
+      const link = createElement("a");
+      link.href = entry.href;
+      const avatar = createElement("span", initials(entry.title), "global-search__avatar");
+      avatar.setAttribute("aria-hidden", "true");
+      const text = createElement("span");
+      text.append(createElement("strong", entry.title), createElement("br"), createElement("span", entry.kind, "global-search__kind"));
+      link.append(avatar, text);
+      item.append(link);
+      results.append(item);
+    });
+    results.hidden = false;
+  }
+
+  input.addEventListener("input", update);
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") close();
+    if (event.key === "Enter") {
+      event.preventDefault();
+      results.querySelector("a")?.click();
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".global-search")) close();
+  });
+}
+
+function renderCompare(data) {
+  const first = document.getElementById("compare-first");
+  const second = document.getElementById("compare-second");
+  const output = document.getElementById("compare-result");
+  if (!first || !second || !output) return;
+
+  const wrestlers = [...data.wrestlers].sort((a, b) => a.name.localeCompare(b.name, "ru"));
+  const params = new URLSearchParams(window.location.search);
+  [first, second].forEach((select) => {
+    select.add(new Option("— выберите —", ""));
+    wrestlers.forEach((wrestler) => select.add(new Option(wrestler.name, wrestler.id)));
+  });
+  first.value = findWrestler(data, params.get("a")) ? params.get("a") : "";
+  second.value = findWrestler(data, params.get("b")) ? params.get("b") : "";
+
+  function currentTitles(wrestler) {
+    return data.championships
+      .filter((title) => title.status === "active" && title.reigns.some((reign) => reign.endedAt === null && reign.championIds.includes(wrestler.id)))
+      .map((title) => title.name);
+  }
+
+  function column(wrestler) {
+    const box = createElement("section", undefined, "compare-column");
+    const heading = createElement("h2");
+    heading.append(createWrestlerLink(wrestler));
+    const facts = createElement("dl", undefined, "profile-facts");
+    const titles = currentTitles(wrestler);
+    [
+      ["Бренд", wrestler.brands?.length ? wrestler.brands.join(", ") : null],
+      ["Рост", wrestler.heightImperial],
+      ["Вес", wrestler.weightLbs ? `${wrestler.weightLbs} lbs` : null],
+      ["Родной город", wrestler.hometown],
+      ["Фирменный приём", wrestler.signatureMove],
+      ["Текущие титулы", titles.length ? titles.join("; ") : "нет в базе"],
+      ["Достижения", wrestler.careerHighlights?.length ? wrestler.careerHighlights.join("; ") : null],
+      ["Проверено", formatDate(wrestler.verifiedAt)]
+    ].forEach(([label, value]) => facts.append(createElement("dt", label), createElement("dd", value || "Нет данных")));
+    box.append(heading, facts);
+    return box;
+  }
+
+  function update() {
+    const a = findWrestler(data, first.value);
+    const b = findWrestler(data, second.value);
+    output.replaceChildren();
+    if (!a || !b) {
+      output.append(createElement("p", "Выберите двух рестлеров."));
+      return;
+    }
+    if (a.id === b.id) {
+      output.append(createElement("p", "Выберите двух разных рестлеров."));
+      return;
+    }
+    output.append(column(a), column(b));
+  }
+
+  first.addEventListener("change", update);
+  second.addEventListener("change", update);
+  update();
+}
+
+function showSkeletons() {
+  const list = document.getElementById("wrestler-list");
+  if (!list) return;
+  list.replaceChildren(...Array.from({ length: 6 }, () => {
+    const item = createElement("li", undefined, "skeleton-card");
+    item.setAttribute("aria-hidden", "true");
+    return item;
+  }));
+  list.setAttribute("aria-busy", "true");
+}
+
 function showLoadError(error) {
   console.error(error);
+  document.querySelectorAll(".skeleton-card").forEach((card) => card.remove());
+  showToast("Не удалось загрузить данные", "error");
   const message = createElement(
     "p",
     "Не удалось загрузить данные. Запусти сайт через локальный веб-сервер и обнови страницу.",
@@ -674,9 +968,11 @@ function showLoadError(error) {
   document.querySelector("main")?.prepend(message);
 }
 
+showSkeletons();
 loadSiteData()
   .then((data) => {
     siteData = data;
+    document.getElementById("wrestler-list")?.removeAttribute("aria-busy");
     renderSourceStatus(data.sourceStatus);
     renderHome(data);
     renderWrestlerCatalog(data);
@@ -686,9 +982,11 @@ loadSiteData()
     renderEvents(data);
     renderEventDetails(data);
     renderVideos(data);
+    initializeGlobalSearch(data);
+    renderCompare(data);
   })
   .catch(showLoadError);
 
 initializeTheme();
-initializeRegistration();
+initializeAccount();
 initializeFavoriteControls();

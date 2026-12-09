@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Сравнение двух рестлеров по данным из справочника.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <title>Сравнение рестлеров — Wrestling Hub</title>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Перейти к содержимому</a>
+  <header class="site-header">
+    <a class="site-header__brand" href="index.html">Wrestling Hub</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <ul class="site-nav__list">
+        <li><a href="wrestlers.html" >Рестлеры</a></li>
+        <li><a href="compare.html" aria-current="page">Сравнение</a></li>
+        <li><a href="championships.html">Чемпионы</a></li>
+        <li><a href="factions.html">Группировки</a></li>
+        <li><a href="events.html">События</a></li>
+        <li><a href="videos.html">Видео</a></li>
+      </ul>
+    </nav>
+    <div class="global-search" role="search">
+      <label class="visually-hidden" for="global-search-input">Поиск по сайту</label>
+      <input id="global-search-input" class="global-search__input" type="search" placeholder="Поиск: рестлеры, титулы, группировки, события" autocomplete="off" aria-controls="global-search-results">
+      <ul id="global-search-results" class="global-search__results" hidden></ul>
+    </div>
+    <div class="header-actions">
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Тема оформления" aria-pressed="false">Светлая тема</button>
+    </div>
+  </header>
+  <main id="main-content" class="compare-page">
+    <h1>Сравнение рестлеров</h1>
+    <p>Показываются только подтверждённые данные справочника. Если сведений нет, указано «Нет данных».</p>
+    <form class="compare-page__form" id="compare-form">
+      <div class="form-field"><label for="compare-first">Первый рестлер</label><select id="compare-first" name="a"></select></div>
+      <div class="form-field"><label for="compare-second">Второй рестлер</label><select id="compare-second" name="b"></select></div>
+    </form>
+    <div id="compare-result" class="compare-result" aria-live="polite"><p>Выберите двух рестлеров.</p></div>
+  </main>
+  <footer class="site-footer">
+    <p>Wrestling Hub — неофициальный фан-сайт, не связанный с WWE.</p>
+    <p class="site-footer__note">Составы, титулы и результаты публикуются только после проверки официальных источников.</p>
+  </footer>
+  <script type="module" src="js/main.js?v=2"></script>
+</body>
+</html>
