@@ -1,0 +1,2062 @@
+From 85e088edf8c751a4e6b0182dc0408d02669bcafb Mon Sep 17 00:00:00 2001
+From: claude <claude@example.com>
+Date: Wed, 9 Dec 2026 11:25:24 +0000
+Subject: [PATCH 1/6] =?UTF-8?q?=D0=97=D0=B0=D0=B3=D1=80=D1=83=D0=B7=D0=B8?=
+ =?UTF-8?q?=D1=82=D1=8C=20=D1=82=D0=B5=D0=BA=D1=83=D1=89=D0=B8=D1=85=20?=
+ =?UTF-8?q?=D1=87=D0=B5=D0=BC=D0=BF=D0=B8=D0=BE=D0=BD=D0=BE=D0=B2=20WWE,?=
+ =?UTF-8?q?=20=D1=80=D0=B0=D1=81=D1=88=D0=B8=D1=80=D0=B8=D1=82=D1=8C=20?=
+ =?UTF-8?q?=D0=BF=D1=80=D0=BE=D1=84=D0=B8=D0=BB=D1=8C,=20=D0=BE=D0=B1?=
+ =?UTF-8?q?=D1=80=D0=B0=D0=B1=D0=BE=D1=82=D0=BA=D0=B0=20=D0=9D=D0=B5=D1=82?=
+ =?UTF-8?q?=20=D0=B4=D0=B0=D0=BD=D0=BD=D1=8B=D1=85?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ css/style.css           |  35 ++++
+ data/championships.json | 383 +++++++++++++++++++++++++++++++++++++++-
+ data/source-status.json |  30 ++--
+ data/wrestlers.json     | 197 ++++++++++++++++++++-
+ js/main.js              |  49 ++++-
+ wrestlers.html          |   1 +
+ 6 files changed, 674 insertions(+), 21 deletions(-)
+
+diff --git a/css/style.css b/css/style.css
+index a80b208..44432d4 100644
+--- a/css/style.css
++++ b/css/style.css
+@@ -593,3 +593,38 @@ button:hover {
+     transition-duration: 0.01ms !important;
+   }
+ }
++
++.wrestler-card__avatar {
++  display: inline-flex;
++  width: 48px;
++  height: 48px;
++  align-items: center;
++  justify-content: center;
++  border-radius: 50%;
++  background: var(--color-header);
++  color: var(--color-header-text);
++  font-family: var(--font-heading);
++  font-size: 1.25rem;
++  font-weight: 700;
++}
++
++.profile-facts {
++  display: grid;
++  grid-template-columns: max-content 1fr;
++  gap: 4px 16px;
++  margin: 16px 0;
++}
++
++.profile-facts dt {
++  color: var(--color-muted);
++  font-weight: 600;
++}
++
++.profile-facts dd {
++  margin: 0;
++}
++
++.profile-verified {
++  color: var(--color-muted);
++  font-size: 0.9rem;
++}
+diff --git a/data/championships.json b/data/championships.json
+index 60b0742..7b3b320 100644
+--- a/data/championships.json
++++ b/data/championships.json
+@@ -1 +1,382 @@
+-[]
++[
++  {
++    "id": "undisputed-wwe-championship",
++    "name": "Undisputed WWE Championship",
++    "promotion": "wwe",
++    "brand": "WWE",
++    "category": "world",
++    "status": "active",
++    "sourceUrl": "https://www.wwe.com/titlehistory/wwe-championship",
++    "verifiedAt": "2026-12-08",
++    "reigns": [
++      {
++        "championIds": [
++          "sami-zayn"
++        ],
++        "startedAt": null,
++        "endedAt": null,
++        "sourceUrl": "https://www.wwe.com/superstars",
++        "verifiedAt": "2026-12-08"
++      }
++    ]
++  },
++  {
++    "id": "world-heavyweight-championship",
++    "name": "World Heavyweight Championship",
++    "promotion": "wwe",
++    "brand": "WWE",
++    "category": "world",
++    "status": "active",
++    "sourceUrl": "https://www.wwe.com/classics/titlehistory/world-heavyweight-championship",
++    "verifiedAt": "2026-12-08",
++    "reigns": [
++      {
++        "championIds": [
++          "roman-reigns"
++        ],
++        "startedAt": null,
++        "endedAt": null,
++        "sourceUrl": "https://www.wwe.com/superstars",
++        "verifiedAt": "2026-12-08"
++      }
++    ]
++  },
++  {
++    "id": "womens-world-championship",
++    "name": "Women's World Championship",
++    "promotion": "wwe",
++    "brand": "WWE",
++    "category": "women",
++    "status": "active",
++    "sourceUrl": "https://www.wwe.com/titlehistory/smackdown-womens-championship",
++    "verifiedAt": "2026-12-08",
++    "reigns": [
++      {
++        "championIds": [
++          "liv-morgan"
++        ],
++        "startedAt": null,
++        "endedAt": null,
++        "sourceUrl": "https://www.wwe.com/superstars",
++        "verifiedAt": "2026-12-08"
++      }
++    ]
++  },
++  {
++    "id": "wwe-womens-championship",
++    "name": "WWE Women's Championship",
++    "promotion": "wwe",
++    "brand": "WWE",
++    "category": "women",
++    "status": "active",
++    "sourceUrl": "https://www.wwe.com/classics/titlehistory/wwe-womens-championship",
++    "verifiedAt": "2026-12-08",
++    "reigns": [
++      {
++        "championIds": [
++          "tiffany-stratton"
++        ],
++        "startedAt": null,
++        "endedAt": null,
++        "sourceUrl": "https://www.wwe.com/superstars",
++        "verifiedAt": "2026-12-08"
++      }
++    ]
++  },
++  {
++    "id": "intercontinental-championship",
++    "name": "Intercontinental Championship",
++    "promotion": "wwe",
++    "brand": "WWE",
++    "category": "midcard",
++    "status": "active",
++    "sourceUrl": "https://www.wwe.com/titlehistory/intercontinental-championship",
++    "verifiedAt": "2026-12-08",
++    "reigns": [
++      {
++        "championIds": [
++          "ethan-page"
++        ],
++        "startedAt": null,
++        "endedAt": null,
++        "sourceUrl": "https://www.wwe.com/superstars",
++        "verifiedAt": "2026-12-08"
++      }
++    ]
++  },
++  {
++    "id": "united-states-championship",
++    "name": "United States Championship",
++    "promotion": "wwe",
++    "brand": "WWE",
++    "category": "midcard",
++    "status": "active",
++    "sourceUrl": "https://www.wwe.com/titlehistory/united-states-championship",
++    "verifiedAt": "2026-12-08",
++    "reigns": [
++      {
++        "championIds": [
++          "trick-williams"
++        ],
++        "startedAt": null,
++        "endedAt": null,
++        "sourceUrl": "https://www.wwe.com/superstars",
++        "verifiedAt": "2026-12-08"
++      }
++    ]
++  },
++  {
++    "id": "womens-intercontinental-championship",
++    "name": "Women's Intercontinental Championship",
++    "promotion": "wwe",
++    "brand": "WWE",
++    "category": "women",
++    "status": "active",
++    "sourceUrl": "https://www.wwe.com/classics/titlehistory/womens-intercontinental-championship",
++    "verifiedAt": "2026-12-08",
++    "reigns": [
++      {
++        "championIds": [
++          "iyo-sky"
++        ],
++        "startedAt": null,
++        "endedAt": null,
++        "sourceUrl": "https://www.wwe.com/superstars",
++        "verifiedAt": "2026-12-08"
++      }
++    ]
++  },
++  {
++    "id": "womens-united-states-championship",
++    "name": "Women's United States Championship",
++    "promotion": "wwe",
++    "brand": "WWE",
++    "category": "women",
++    "status": "active",
++    "sourceUrl": "https://www.wwe.com/classics/titlehistory/womens-united-states-championship",
++    "verifiedAt": "2026-12-08",
++    "reigns": [
++      {
++        "championIds": [
++          "jacy-jayne"
++        ],
++        "startedAt": null,
++        "endedAt": null,
++        "sourceUrl": "https://www.wwe.com/superstars",
++        "verifiedAt": "2026-12-08"
++      }
++    ]
++  },
++  {
++    "id": "world-tag-team-championship",
++    "name": "World Tag Team Championship",
++    "promotion": "wwe",
++    "brand": "WWE",
++    "category": "tag",
++    "status": "active",
++    "sourceUrl": "https://www.wwe.com/titlehistory/raw-tag-team-championship",
++    "verifiedAt": "2026-12-08",
++    "reigns": [
++      {
++        "championIds": [
++          "penta",
++          "je-von-evans"
++        ],
++        "startedAt": null,
++        "endedAt": null,
++        "sourceUrl": "https://www.wwe.com/superstars",
++        "verifiedAt": "2026-12-08"
++      }
++    ]
++  },
++  {
++    "id": "wwe-tag-team-championship",
++    "name": "WWE Tag Team Championship",
++    "promotion": "wwe",
++    "brand": "WWE",
++    "category": "tag",
++    "status": "active",
++    "sourceUrl": "https://www.wwe.com/classics/titlehistory/wwe-tag-team-championship",
++    "verifiedAt": "2026-12-08",
++    "reigns": [
++      {
++        "championIds": [
++          "talla-tonga"
++        ],
++        "startedAt": null,
++        "endedAt": null,
++        "sourceUrl": "https://www.wwe.com/superstars",
++        "verifiedAt": "2026-12-08"
++      }
++    ]
++  },
++  {
++    "id": "wwe-womens-tag-team-championship",
++    "name": "WWE Women's Tag Team Championship",
++    "promotion": "wwe",
++    "brand": "WWE",
++    "category": "tag",
++    "status": "active",
++    "sourceUrl": "https://www.wwe.com/classics/titlehistory/wwe-womens-tag-team-championship",
++    "verifiedAt": "2026-12-08",
++    "reigns": [
++      {
++        "championIds": [
++          "alexa-bliss",
++          "tatum-paxley"
++        ],
++        "startedAt": null,
++        "endedAt": null,
++        "sourceUrl": "https://www.wwe.com/superstars",
++        "verifiedAt": "2026-12-08"
++      }
++    ]
++  },
++  {
++    "id": "nxt-championship",
++    "name": "NXT Championship",
++    "promotion": "wwe",
++    "brand": "NXT",
++    "category": "nxt",
++    "status": "active",
++    "sourceUrl": "https://www.wwe.com/titlehistory/nxt-championship",
++    "verifiedAt": "2026-12-08",
++    "reigns": [
++      {
++        "championIds": [
++          "grayson-waller"
++        ],
++        "startedAt": null,
++        "endedAt": null,
++        "sourceUrl": "https://www.wwe.com/superstars",
++        "verifiedAt": "2026-12-08"
++      }
++    ]
++  },
++  {
++    "id": "nxt-womens-championship",
++    "name": "NXT Women's Championship",
++    "promotion": "wwe",
++    "brand": "NXT",
++    "category": "nxt",
++    "status": "active",
++    "sourceUrl": "https://www.wwe.com/titlehistory/nxt-womens-championship",
++    "verifiedAt": "2026-12-08",
++    "reigns": [
++      {
++        "championIds": [
++          "kelani-jordan"
++        ],
++        "startedAt": null,
++        "endedAt": null,
++        "sourceUrl": "https://www.wwe.com/superstars",
++        "verifiedAt": "2026-12-08"
++      }
++    ]
++  },
++  {
++    "id": "nxt-north-american-championship",
++    "name": "NXT North American Championship",
++    "promotion": "wwe",
++    "brand": "NXT",
++    "category": "nxt",
++    "status": "active",
++    "sourceUrl": "https://www.wwe.com/titlehistory/nxt-north-american-championship",
++    "verifiedAt": "2026-12-08",
++    "reigns": [
++      {
++        "championIds": [
++          "jackson-drake"
++        ],
++        "startedAt": null,
++        "endedAt": null,
++        "sourceUrl": "https://www.wwe.com/superstars",
++        "verifiedAt": "2026-12-08"
++      }
++    ]
++  },
++  {
++    "id": "nxt-womens-north-american-championship",
++    "name": "NXT Women's North American Championship",
++    "promotion": "wwe",
++    "brand": "NXT",
++    "category": "nxt",
++    "status": "active",
++    "sourceUrl": "https://www.wwe.com/classics/titlehistory/nxt-womens-north-american-championship",
++    "verifiedAt": "2026-12-08",
++    "reigns": [
++      {
++        "championIds": [
++          "izzi-dame"
++        ],
++        "startedAt": null,
++        "endedAt": null,
++        "sourceUrl": "https://www.wwe.com/superstars",
++        "verifiedAt": "2026-12-08"
++      }
++    ]
++  },
++  {
++    "id": "nxt-tag-team-championship",
++    "name": "NXT Tag Team Championship",
++    "promotion": "wwe",
++    "brand": "NXT",
++    "category": "nxt",
++    "status": "active",
++    "sourceUrl": "https://www.wwe.com/titlehistory/nxt-tag-team-championship",
++    "verifiedAt": "2026-12-08",
++    "reigns": [
++      {
++        "championIds": [
++          "brad-baylor"
++        ],
++        "startedAt": null,
++        "endedAt": null,
++        "sourceUrl": "https://www.wwe.com/superstars",
++        "verifiedAt": "2026-12-08"
++      }
++    ]
++  },
++  {
++    "id": "evolve-mens-championship",
++    "name": "Evolve Men's Championship",
++    "promotion": "wwe",
++    "brand": "NXT",
++    "category": "nxt",
++    "status": "active",
++    "sourceUrl": "https://www.wwe.com/classics/titlehistory/evolve-men-s-championship",
++    "verifiedAt": "2026-12-08",
++    "reigns": [
++      {
++        "championIds": [
++          "harlem-lewis"
++        ],
++        "startedAt": null,
++        "endedAt": null,
++        "sourceUrl": "https://www.wwe.com/superstars",
++        "verifiedAt": "2026-12-08"
++      }
++    ]
++  },
++  {
++    "id": "evolve-womens-championship",
++    "name": "Evolve Women's Championship",
++    "promotion": "wwe",
++    "brand": "NXT",
++    "category": "nxt",
++    "status": "active",
++    "sourceUrl": "https://www.wwe.com/classics/titlehistory/evolve-women%E2%80%99s-championship",
++    "verifiedAt": "2026-12-08",
++    "reigns": [
++      {
++        "championIds": [
++          "nikkita-lyons"
++        ],
++        "startedAt": null,
++        "endedAt": null,
++        "sourceUrl": "https://www.wwe.com/superstars",
++        "verifiedAt": "2026-12-08"
++      }
++    ]
++  }
++]
+\ No newline at end of file
+diff --git a/data/source-status.json b/data/source-status.json
+index 42048d1..7df1060 100644
+--- a/data/source-status.json
++++ b/data/source-status.json
+@@ -1,11 +1,19 @@
+-{
+-  "status": "unavailable",
+-  "checkedAt": "2026-11-11",
+-  "message": "Проверить актуальные данные не удалось: официальный сайт WWE не ответил из среды проверки. Неподтверждённые записи скрыты.",
+-  "sources": [
+-    { "label": "WWE: ростер", "url": "https://www.wwe.com/superstars" },
+-    { "label": "WWE: чемпионы", "url": "https://www.wwe.com/champions" },
+-    { "label": "WWE: события", "url": "https://www.wwe.com/events" },
+-    { "label": "WWE: результаты", "url": "https://www.wwe.com/results" }
+-  ]
+-}
++{
++  "status": "partial",
++  "checkedAt": "2026-12-08",
++  "message": "Загружены текущие чемпионы с официальной страницы WWE (8 декабря 2026). Даты завоевания титулов, полный ростер, группировки и события ещё не добавлены: неподтверждённые поля показываются как «Нет данных».",
++  "sources": [
++    {
++      "label": "WWE: ростер и чемпионы",
++      "url": "https://www.wwe.com/superstars"
++    },
++    {
++      "label": "WWE: события",
++      "url": "https://www.wwe.com/events"
++    },
++    {
++      "label": "WWE: результаты",
++      "url": "https://www.wwe.com/results"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/data/wrestlers.json b/data/wrestlers.json
+index 60b0742..0ae6dbd 100644
+--- a/data/wrestlers.json
++++ b/data/wrestlers.json
+@@ -1 +1,196 @@
+-[]
++[
++  {
++    "id": "sami-zayn",
++    "name": "Sami Zayn",
++    "promotion": "wwe",
++    "brands": [
++      "SmackDown"
++    ],
++    "status": "unknown",
++    "sourceUrl": "https://www.wwe.com/superstars/sami-zayn",
++    "verifiedAt": "2026-12-08",
++    "heightImperial": "6'1\"",
++    "weightLbs": 212,
++    "hometown": "Montreal, Quebec, Canada",
++    "signatureMove": "Helluva Kick",
++    "careerHighlights": [
++      "Undisputed WWE Champion (x2)",
++      "Intercontinental Champion (x4)",
++      "United States Champion (x2)",
++      "Undisputed WWE Tag Team Champion",
++      "NXT Champion"
++    ],
++    "bio": "Канадский рестлер сирийского происхождения. По данным официального профиля WWE, на WrestleMania XL завершил 666-дневное чемпионство Гюнтера и выиграл Intercontinental Championship; на Night of Champions 2026 победил Коди Роудса и стал Undisputed WWE Champion, а через девять дней проиграл титул CM Punk."
++  },
++  {
++    "id": "roman-reigns",
++    "name": "Roman Reigns",
++    "promotion": "wwe",
++    "brands": [],
++    "status": "unknown",
++    "sourceUrl": "https://www.wwe.com/superstars/roman-reigns",
++    "verifiedAt": "2026-12-08"
++  },
++  {
++    "id": "liv-morgan",
++    "name": "Liv Morgan",
++    "promotion": "wwe",
++    "brands": [],
++    "status": "unknown",
++    "sourceUrl": "https://www.wwe.com/superstars/liv-morgan",
++    "verifiedAt": "2026-12-08"
++  },
++  {
++    "id": "tiffany-stratton",
++    "name": "Tiffany Stratton",
++    "promotion": "wwe",
++    "brands": [],
++    "status": "unknown",
++    "sourceUrl": "https://www.wwe.com/superstars/tiffany-stratton",
++    "verifiedAt": "2026-12-08"
++  },
++  {
++    "id": "ethan-page",
++    "name": "Ethan Page",
++    "promotion": "wwe",
++    "brands": [],
++    "status": "unknown",
++    "sourceUrl": "https://www.wwe.com/superstars/ethan-page",
++    "verifiedAt": "2026-12-08"
++  },
++  {
++    "id": "trick-williams",
++    "name": "Trick Williams",
++    "promotion": "wwe",
++    "brands": [],
++    "status": "unknown",
++    "sourceUrl": "https://www.wwe.com/superstars/trick-williams",
++    "verifiedAt": "2026-12-08"
++  },
++  {
++    "id": "iyo-sky",
++    "name": "IYO SKY",
++    "promotion": "wwe",
++    "brands": [],
++    "status": "unknown",
++    "sourceUrl": "https://www.wwe.com/superstars/iyo-sky",
++    "verifiedAt": "2026-12-08"
++  },
++  {
++    "id": "jacy-jayne",
++    "name": "Jacy Jayne",
++    "promotion": "wwe",
++    "brands": [],
++    "status": "unknown",
++    "sourceUrl": "https://www.wwe.com/superstars/jacy-jayne",
++    "verifiedAt": "2026-12-08"
++  },
++  {
++    "id": "penta",
++    "name": "Penta",
++    "promotion": "wwe",
++    "brands": [],
++    "status": "unknown",
++    "sourceUrl": "https://www.wwe.com/superstars/penta",
++    "verifiedAt": "2026-12-08"
++  },
++  {
++    "id": "je-von-evans",
++    "name": "Je'Von Evans",
++    "promotion": "wwe",
++    "brands": [],
++    "status": "unknown",
++    "sourceUrl": "https://www.wwe.com/superstars",
++    "verifiedAt": "2026-12-08"
++  },
++  {
++    "id": "talla-tonga",
++    "name": "Talla Tonga",
++    "promotion": "wwe",
++    "brands": [],
++    "status": "unknown",
++    "sourceUrl": "https://www.wwe.com/superstars/talla-tonga",
++    "verifiedAt": "2026-12-08"
++  },
++  {
++    "id": "alexa-bliss",
++    "name": "Alexa Bliss",
++    "promotion": "wwe",
++    "brands": [],
++    "status": "unknown",
++    "sourceUrl": "https://www.wwe.com/superstars/alexa-bliss",
++    "verifiedAt": "2026-12-08"
++  },
++  {
++    "id": "tatum-paxley",
++    "name": "Tatum Paxley",
++    "promotion": "wwe",
++    "brands": [],
++    "status": "unknown",
++    "sourceUrl": "https://www.wwe.com/superstars",
++    "verifiedAt": "2026-12-08"
++  },
++  {
++    "id": "grayson-waller",
++    "name": "Grayson Waller",
++    "promotion": "wwe",
++    "brands": [],
++    "status": "unknown",
++    "sourceUrl": "https://www.wwe.com/superstars/grayson-waller",
++    "verifiedAt": "2026-12-08"
++  },
++  {
++    "id": "kelani-jordan",
++    "name": "Kelani Jordan",
++    "promotion": "wwe",
++    "brands": [],
++    "status": "unknown",
++    "sourceUrl": "https://www.wwe.com/superstars/kelani-jordan",
++    "verifiedAt": "2026-12-08"
++  },
++  {
++    "id": "jackson-drake",
++    "name": "Jackson Drake",
++    "promotion": "wwe",
++    "brands": [],
++    "status": "unknown",
++    "sourceUrl": "https://www.wwe.com/superstars/jackson-drake",
++    "verifiedAt": "2026-12-08"
++  },
++  {
++    "id": "izzi-dame",
++    "name": "Izzi Dame",
++    "promotion": "wwe",
++    "brands": [],
++    "status": "unknown",
++    "sourceUrl": "https://www.wwe.com/superstars/izzi-dame",
++    "verifiedAt": "2026-12-08"
++  },
++  {
++    "id": "brad-baylor",
++    "name": "Brad Baylor",
++    "promotion": "wwe",
++    "brands": [],
++    "status": "unknown",
++    "sourceUrl": "https://www.wwe.com/superstars/brad-baylor",
++    "verifiedAt": "2026-12-08"
++  },
++  {
++    "id": "harlem-lewis",
++    "name": "Harlem Lewis",
++    "promotion": "wwe",
++    "brands": [],
++    "status": "unknown",
++    "sourceUrl": "https://www.wwe.com/superstars/harlem-lewis",
++    "verifiedAt": "2026-12-08"
++  },
++  {
++    "id": "nikkita-lyons",
++    "name": "Nikkita Lyons",
++    "promotion": "wwe",
++    "brands": [],
++    "status": "unknown",
++    "sourceUrl": "https://www.wwe.com/superstars/nikkita-lyons",
++    "verifiedAt": "2026-12-08"
++  }
++]
+\ No newline at end of file
+diff --git a/js/main.js b/js/main.js
+index a5c57fa..7fc2563 100644
+--- a/js/main.js
++++ b/js/main.js
+@@ -10,7 +10,8 @@ const statusNames = {
+   active: "Активен",
+   "part-time": "Выступает время от времени",
+   inactive: "Не выступает",
+-  retired: "Завершил карьеру"
++  retired: "Завершил карьеру",
++  unknown: "Статус: нет данных"
+ };
+ 
+ const favoritesStorageKey = "wrestlingHubFavorites";
+@@ -125,7 +126,7 @@ function renderSourceStatus(sourceStatus) {
+ 
+   const notice = createElement("aside", undefined, "source-status");
+   notice.setAttribute("role", "status");
+-  const heading = createElement("strong", "Актуальные данные не подтверждены");
++  const heading = createElement("strong", sourceStatus.status === "partial" ? "Данные загружены частично" : "Актуальные данные не подтверждены");
+   const message = createElement("p", sourceStatus.message);
+   const checkedAt = createElement("p", `Последняя проверка: ${formatDate(sourceStatus.checkedAt)}`);
+   const sourceList = createElement("ul");
+@@ -161,6 +162,7 @@ function promotionLabel(promotion) {
+ }
+ 
+ function formatDate(value) {
++  if (!value) return "Нет данных";
+   const date = new Date(`${value.slice(0, 10)}T12:00:00`);
+   return new Intl.DateTimeFormat("ru-RU", {
+     day: "numeric",
+@@ -169,6 +171,14 @@ function formatDate(value) {
+   }).format(date);
+ }
+ 
++function brandsLabel(wrestler) {
++  return wrestler.brands?.length ? wrestler.brands.join(", ") : "бренд: нет данных";
++}
++
++function initials(name) {
++  return name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
++}
++
+ function findWrestler(data, wrestlerId) {
+   return data.wrestlers.find((wrestler) => wrestler.id === wrestlerId);
+ }
+@@ -191,11 +201,14 @@ function createSourceLink(record, label = "Официальный источни
+ 
+ function createWrestlerCard(wrestler) {
+   const item = createElement("li", undefined, "wrestler-card");
++  const avatar = createElement("span", initials(wrestler.name), "wrestler-card__avatar");
++  avatar.setAttribute("aria-hidden", "true");
++  item.append(avatar);
+   const heading = createElement("h2");
+   heading.append(createWrestlerLink(wrestler));
+   const details = createElement(
+     "p",
+-    `${promotionLabel(wrestler.promotion)} · ${wrestler.brands.join(", ")} · ${statusNames[wrestler.status]}`
++    `${promotionLabel(wrestler.promotion)} · ${brandsLabel(wrestler)} · ${statusNames[wrestler.status]}`
+   );
+   const favoriteButton = createElement(
+     "button",
+@@ -230,7 +243,7 @@ function renderWrestlerCatalog(data) {
+   const statusOrder = Object.keys(statusNames);
+   const sorters = {
+     name: (first, second) => first.name.localeCompare(second.name, "ru"),
+-    brand: (first, second) => (first.brands[0] ?? "").localeCompare(second.brands[0] ?? "", "ru")
++    brand: (first, second) => (first.brands?.[0] ?? "").localeCompare(second.brands?.[0] ?? "", "ru")
+       || first.name.localeCompare(second.name, "ru"),
+     status: (first, second) => statusOrder.indexOf(first.status) - statusOrder.indexOf(second.status)
+       || first.name.localeCompare(second.name, "ru")
+@@ -248,7 +261,7 @@ function renderWrestlerCatalog(data) {
+     const promotion = promotionFilter.value;
+     const brands = [...new Set(data.wrestlers
+       .filter((wrestler) => !promotion || wrestler.promotion === promotion)
+-      .flatMap((wrestler) => wrestler.brands))]
++      .flatMap((wrestler) => wrestler.brands ?? []))]
+       .sort((first, second) => first.localeCompare(second, "ru"));
+ 
+     brandFilter.replaceChildren(new Option("Все бренды", ""));
+@@ -261,7 +274,7 @@ function renderWrestlerCatalog(data) {
+     const filteredWrestlers = data.wrestlers
+       .filter((wrestler) => wrestler.name.toLocaleLowerCase("ru").includes(query))
+       .filter((wrestler) => !promotionFilter.value || wrestler.promotion === promotionFilter.value)
+-      .filter((wrestler) => !brandFilter.value || wrestler.brands.includes(brandFilter.value))
++      .filter((wrestler) => !brandFilter.value || (wrestler.brands ?? []).includes(brandFilter.value))
+       .filter((wrestler) => !statusFilter.value || wrestler.status === statusFilter.value)
+       .filter((wrestler) => !favoritesOnly.checked || favoriteIds.has(wrestler.id))
+       .sort(sorters[sortSelect.value] ?? sorters.name);
+@@ -328,7 +341,7 @@ function renderWrestlerProfile(data) {
+   const heading = createElement("h1", wrestler.name);
+   const details = createElement(
+     "p",
+-    `${promotionLabel(wrestler.promotion)} · ${wrestler.brands.join(", ")} · ${statusNames[wrestler.status]}`
++    `${promotionLabel(wrestler.promotion)} · ${brandsLabel(wrestler)} · ${statusNames[wrestler.status]}`
+   );
+   const favoriteButton = createElement(
+     "button",
+@@ -339,6 +352,26 @@ function renderWrestlerProfile(data) {
+   favoriteButton.dataset.favoriteId = wrestler.id;
+   favoriteButton.setAttribute("aria-pressed", String(favoriteIds.has(wrestler.id)));
+   profile.append(heading, details, favoriteButton);
++
++  const facts = createElement("dl", undefined, "profile-facts");
++  [
++    ["Рост", wrestler.heightImperial],
++    ["Вес", wrestler.weightLbs ? `${wrestler.weightLbs} lbs` : null],
++    ["Родной город", wrestler.hometown],
++    ["Фирменный приём", wrestler.signatureMove],
++    ["Дата рождения", wrestler.birthDate ? formatDate(wrestler.birthDate) : null]
++  ].forEach(([label, value]) => {
++    facts.append(createElement("dt", label), createElement("dd", value || "Нет данных"));
++  });
++  profile.append(facts);
++
++  if (wrestler.careerHighlights?.length) {
++    const highlights = createElement("ul", undefined, "profile-highlights");
++    wrestler.careerHighlights.forEach((text) => highlights.append(createElement("li", text)));
++    profile.append(createElement("h2", "Достижения"), highlights);
++  }
++  profile.append(createElement("h2", "Биография"), createElement("p", wrestler.bio || "Нет данных"));
++  profile.append(createElement("p", `Дата проверки: ${formatDate(wrestler.verifiedAt)}`, "profile-verified"));
+   const sourceLink = createSourceLink(wrestler);
+   if (sourceLink) profile.append(sourceLink);
+   addRecentlyViewed(wrestler.id);
+@@ -352,7 +385,7 @@ function renderWrestlerProfile(data) {
+     titleHistory,
+     ({ championship, reign }) => createElement(
+       "li",
+-      `${championship.name}: ${formatDate(reign.startedAt)}${reign.endedAt ? ` – ${formatDate(reign.endedAt)}` : " – по настоящее время"}`
++      `${championship.name}: ${reign.endedAt ? `${formatDate(reign.startedAt)} – ${formatDate(reign.endedAt)}` : `действующий чемпион, дата завоевания: ${formatDate(reign.startedAt)}`}`
+     ),
+     "Титульных периодов пока нет."
+   );
+diff --git a/wrestlers.html b/wrestlers.html
+index 939f5ab..2f6577f 100644
+--- a/wrestlers.html
++++ b/wrestlers.html
+@@ -57,6 +57,7 @@
+           <option value="part-time">Выступает время от времени</option>
+           <option value="inactive">Не выступает</option>
+           <option value="retired">Завершил карьеру</option>
++          <option value="unknown">Нет данных</option>
+         </select>
+       </div>
+       <div class="form-field">
+-- 
+2.43.0
+
+
+From cf2ff054165151a902333313e74487e7811e3710 Mon Sep 17 00:00:00 2001
+From: claude <claude@example.com>
+Date: Wed, 9 Dec 2026 11:32:17 +0000
+Subject: [PATCH 2/6] =?UTF-8?q?=D0=94=D0=BE=D0=B1=D0=B0=D0=B2=D0=B8=D1=82?=
+ =?UTF-8?q?=D1=8C=20=D0=BF=D1=80=D0=BE=D1=84=D0=B8=D0=BB=D1=8C=20Roman=20R?=
+ =?UTF-8?q?eigns=20=D0=B8=D0=B7=20=D0=BE=D1=84=D0=B8=D1=86=D0=B8=D0=B0?=
+ =?UTF-8?q?=D0=BB=D1=8C=D0=BD=D0=BE=D0=B3=D0=BE=20=D0=B8=D1=81=D1=82=D0=BE?=
+ =?UTF-8?q?=D1=87=D0=BD=D0=B8=D0=BA=D0=B0?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ data/wrestlers.json | 21 +++++++++++++++++++--
+ 1 file changed, 19 insertions(+), 2 deletions(-)
+
+diff --git a/data/wrestlers.json b/data/wrestlers.json
+index 0ae6dbd..789b727 100644
+--- a/data/wrestlers.json
++++ b/data/wrestlers.json
+@@ -26,10 +26,27 @@
+     "id": "roman-reigns",
+     "name": "Roman Reigns",
+     "promotion": "wwe",
+-    "brands": [],
++    "brands": [
++      "RAW"
++    ],
+     "status": "unknown",
+     "sourceUrl": "https://www.wwe.com/superstars/roman-reigns",
+-    "verifiedAt": "2026-12-08"
++    "verifiedAt": "2026-12-09",
++    "heightImperial": "6'3\"",
++    "weightLbs": 265,
++    "hometown": "Pensacola, Fla.",
++    "signatureMove": "Spear; Superman Punch; Guillotine",
++    "careerHighlights": [
++      "WWE Champion (x4)",
++      "World Heavyweight Champion",
++      "Universal Champion (x2)",
++      "2026 Men's Crown Jewel Champion",
++      "Intercontinental Champion",
++      "United States Champion",
++      "WWE Tag Team Champion",
++      "2015 & 2026 Royal Rumble Match winner"
++    ],
++    "bio": "По данным официального профиля WWE: участник The Shield, впоследствии лидер The Bloodline и самый долгий обладатель Universal Championship. В 2026 году выиграл Royal Rumble и победил CM Punk на WrestleMania 42; на момент проверки выступает на RAW как обладатель World Heavyweight Championship."
+   },
+   {
+     "id": "liv-morgan",
+-- 
+2.43.0
+
+
+From 119b433327b015825b413264ca8dd8574dae65f9 Mon Sep 17 00:00:00 2001
+From: claude <claude@example.com>
+Date: Wed, 9 Dec 2026 11:35:01 +0000
+Subject: [PATCH 3/6] =?UTF-8?q?=D0=94=D0=BE=D0=B1=D0=B0=D0=B2=D0=B8=D1=82?=
+ =?UTF-8?q?=D1=8C=20=D0=B3=D0=BB=D0=BE=D0=B1=D0=B0=D0=BB=D1=8C=D0=BD=D1=8B?=
+ =?UTF-8?q?=D0=B9=20=D0=BF=D0=BE=D0=B8=D1=81=D0=BA=20=D0=B8=20=D1=81=D1=82?=
+ =?UTF-8?q?=D1=80=D0=B0=D0=BD=D0=B8=D1=86=D1=83=20=D1=81=D1=80=D0=B0=D0=B2?=
+ =?UTF-8?q?=D0=BD=D0=B5=D0=BD=D0=B8=D1=8F=20=D1=80=D0=B5=D1=81=D1=82=D0=BB?=
+ =?UTF-8?q?=D0=B5=D1=80=D0=BE=D0=B2?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ championships.html |   6 +++
+ compare.html       |  65 ++++++++++++++++++++++++
+ css/style.css      | 105 +++++++++++++++++++++++++++++++++++++++
+ event.html         |   6 +++
+ events.html        |   6 +++
+ factions.html      |   6 +++
+ index.html         |   6 +++
+ js/main.js         | 121 ++++++++++++++++++++++++++++++++++++++++++++-
+ videos.html        |   6 +++
+ wrestler.html      |   6 +++
+ wrestlers.html     |   6 +++
+ 11 files changed, 338 insertions(+), 1 deletion(-)
+ create mode 100644 compare.html
+
+diff --git a/championships.html b/championships.html
+index 074b7a9..9bc5cf3 100644
+--- a/championships.html
++++ b/championships.html
+@@ -17,12 +17,18 @@
+     <nav class="site-nav" aria-label="Основная навигация">
+       <ul class="site-nav__list">
+         <li><a href="wrestlers.html">Рестлеры</a></li>
++        <li><a href="compare.html">Сравнение</a></li>
+         <li><a href="championships.html" aria-current="page">Чемпионы</a></li>
+         <li><a href="factions.html">Группировки</a></li>
+         <li><a href="events.html">События</a></li>
+         <li><a href="videos.html">Видео</a></li>
+       </ul>
+     </nav>
++    <div class="global-search" role="search">
++      <label class="visually-hidden" for="global-search-input">Поиск по сайту</label>
++      <input id="global-search-input" class="global-search__input" type="search" placeholder="Поиск: рестлеры, титулы, группировки, события" autocomplete="off" aria-controls="global-search-results">
++      <ul id="global-search-results" class="global-search__results" hidden></ul>
++    </div>
+     <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Тема оформления" aria-pressed="false">Светлая тема</button>
+   </header>
+   <main id="main-content" class="championships-page">
+diff --git a/compare.html b/compare.html
+new file mode 100644
+index 0000000..ceb5d28
+--- /dev/null
++++ b/compare.html
+@@ -0,0 +1,65 @@
++<!doctype html>
++<html lang="ru">
++<head>
++  <meta charset="utf-8">
++  <meta name="viewport" content="width=device-width, initial-scale=1">
++  <meta name="description" content="Сравнение двух рестлеров по данным из справочника.">
++  <link rel="preconnect" href="https://fonts.googleapis.com">
++  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
++  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
++  <link rel="stylesheet" href="css/style.css">
++  <title>Сравнение рестлеров — Wrestling Hub</title>
++</head>
++<body>
++  <a class="skip-link" href="#main-content">Перейти к содержимому</a>
++  <header class="site-header">
++    <a class="site-header__brand" href="index.html">Wrestling Hub</a>
++    <nav class="site-nav" aria-label="Основная навигация">
++      <ul class="site-nav__list">
++        <li><a href="wrestlers.html" >Рестлеры</a></li>
++        <li><a href="compare.html" aria-current="page">Сравнение</a></li>
++        <li><a href="championships.html">Чемпионы</a></li>
++        <li><a href="factions.html">Группировки</a></li>
++        <li><a href="events.html">События</a></li>
++        <li><a href="videos.html">Видео</a></li>
++      </ul>
++    </nav>
++    <div class="global-search" role="search">
++      <label class="visually-hidden" for="global-search-input">Поиск по сайту</label>
++      <input id="global-search-input" class="global-search__input" type="search" placeholder="Поиск: рестлеры, титулы, группировки, события" autocomplete="off" aria-controls="global-search-results">
++      <ul id="global-search-results" class="global-search__results" hidden></ul>
++    </div>
++    <div class="header-actions">
++      <button id="register-open" class="header-button" type="button" aria-haspopup="dialog">Регистрация</button>
++      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Тема оформления" aria-pressed="false">Светлая тема</button>
++    </div>
++  </header>
++  <main id="main-content" class="compare-page">
++    <h1>Сравнение рестлеров</h1>
++    <p>Показываются только подтверждённые данные справочника. Если сведений нет, указано «Нет данных».</p>
++    <form class="compare-page__form" id="compare-form">
++      <div class="form-field"><label for="compare-first">Первый рестлер</label><select id="compare-first" name="a"></select></div>
++      <div class="form-field"><label for="compare-second">Второй рестлер</label><select id="compare-second" name="b"></select></div>
++    </form>
++    <div id="compare-result" class="compare-result" aria-live="polite"><p>Выберите двух рестлеров.</p></div>
++  </main>
++  <dialog id="registration-dialog" class="registration-dialog" aria-labelledby="registration-title">
++    <form id="registration-form" class="registration-form">
++      <div class="registration-dialog__header">
++        <h2 id="registration-title">Регистрация аккаунта</h2>
++        <button id="registration-close" class="registration-dialog__close" type="button" aria-label="Закрыть окно регистрации">Закрыть</button>
++      </div>
++      <div class="form-field"><label for="registration-name">Имя</label><input id="registration-name" name="name" type="text" autocomplete="name" minlength="2" maxlength="50" required></div>
++      <div class="form-field"><label for="registration-email">Email</label><input id="registration-email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
++      <div class="form-field"><label for="registration-password">Пароль</label><input id="registration-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></div>
++      <p id="registration-status" class="registration-form__status" aria-live="polite"></p>
++      <button type="submit">Создать аккаунт</button>
++    </form>
++  </dialog>
++  <footer class="site-footer">
++    <p>Wrestling Hub — неофициальный фан-сайт, не связанный с WWE.</p>
++    <p class="site-footer__note">Составы, титулы и результаты публикуются только после проверки официальных источников.</p>
++  </footer>
++  <script type="module" src="js/main.js?v=2"></script>
++</body>
++</html>
+diff --git a/css/style.css b/css/style.css
+index 44432d4..ca301d7 100644
+--- a/css/style.css
++++ b/css/style.css
+@@ -628,3 +628,108 @@ button:hover {
+   color: var(--color-muted);
+   font-size: 0.9rem;
+ }
++
++.visually-hidden {
++  position: absolute;
++  width: 1px;
++  height: 1px;
++  overflow: hidden;
++  clip-path: inset(50%);
++  white-space: nowrap;
++}
++
++.site-header > .global-search {
++  position: relative;
++  width: calc(100% - 32px);
++  max-width: var(--content-width);
++  margin: 0 auto 12px;
++}
++
++.global-search__input {
++  width: 100%;
++  padding: 10px 12px;
++  border: 1px solid var(--color-border);
++  border-radius: var(--radius-small);
++  background: var(--color-surface);
++  color: var(--color-text);
++  font: inherit;
++}
++
++.global-search__results {
++  position: absolute;
++  z-index: 5;
++  top: calc(100% + 4px);
++  right: 0;
++  left: 0;
++  max-height: 60vh;
++  overflow-y: auto;
++  margin: 0;
++  padding: 4px;
++  border: 1px solid var(--color-border);
++  border-radius: var(--radius-card);
++  background: var(--color-surface);
++  box-shadow: var(--shadow-card);
++  color: var(--color-text);
++  list-style: none;
++}
++
++.global-search__results a,
++.global-search__empty {
++  display: flex;
++  align-items: center;
++  gap: 12px;
++  padding: 8px;
++  border-radius: var(--radius-small);
++  color: var(--color-text);
++  text-decoration: none;
++}
++
++.global-search__results a:hover,
++.global-search__results a:focus-visible {
++  background: var(--color-page);
++}
++
++.global-search__avatar {
++  display: inline-flex;
++  width: 36px;
++  height: 36px;
++  flex: none;
++  align-items: center;
++  justify-content: center;
++  border-radius: 50%;
++  background: var(--color-header);
++  color: var(--color-header-text);
++  font-family: var(--font-heading);
++  font-weight: 700;
++}
++
++.global-search__kind {
++  color: var(--color-muted);
++  font-size: 0.85rem;
++}
++
++.compare-page__form {
++  display: grid;
++  gap: 12px;
++  margin-bottom: 24px;
++}
++
++.compare-result {
++  display: grid;
++  gap: 16px;
++}
++
++.compare-column {
++  padding: 16px;
++  border: 1px solid var(--color-border);
++  border-radius: var(--radius-card);
++  background: var(--color-surface);
++  box-shadow: var(--shadow-card);
++}
++
++@media (min-width: 720px) {
++  .compare-page__form,
++  .compare-result {
++    grid-template-columns: repeat(2, minmax(0, 1fr));
++  }
++}
+diff --git a/event.html b/event.html
+index 9e80e96..7f2326b 100644
+--- a/event.html
++++ b/event.html
+@@ -17,12 +17,18 @@
+     <nav class="site-nav" aria-label="Основная навигация">
+       <ul class="site-nav__list">
+         <li><a href="wrestlers.html">Рестлеры</a></li>
++        <li><a href="compare.html">Сравнение</a></li>
+         <li><a href="championships.html">Чемпионы</a></li>
+         <li><a href="factions.html">Группировки</a></li>
+         <li><a href="events.html" aria-current="page">События</a></li>
+         <li><a href="videos.html">Видео</a></li>
+       </ul>
+     </nav>
++    <div class="global-search" role="search">
++      <label class="visually-hidden" for="global-search-input">Поиск по сайту</label>
++      <input id="global-search-input" class="global-search__input" type="search" placeholder="Поиск: рестлеры, титулы, группировки, события" autocomplete="off" aria-controls="global-search-results">
++      <ul id="global-search-results" class="global-search__results" hidden></ul>
++    </div>
+     <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Тема оформления" aria-pressed="false">Светлая тема</button>
+   </header>
+   <main id="main-content" class="event-page">
+diff --git a/events.html b/events.html
+index 8fa6f8d..878e841 100644
+--- a/events.html
++++ b/events.html
+@@ -17,12 +17,18 @@
+     <nav class="site-nav" aria-label="Основная навигация">
+       <ul class="site-nav__list">
+         <li><a href="wrestlers.html">Рестлеры</a></li>
++        <li><a href="compare.html">Сравнение</a></li>
+         <li><a href="championships.html">Чемпионы</a></li>
+         <li><a href="factions.html">Группировки</a></li>
+         <li><a href="events.html" aria-current="page">События</a></li>
+         <li><a href="videos.html">Видео</a></li>
+       </ul>
+     </nav>
++    <div class="global-search" role="search">
++      <label class="visually-hidden" for="global-search-input">Поиск по сайту</label>
++      <input id="global-search-input" class="global-search__input" type="search" placeholder="Поиск: рестлеры, титулы, группировки, события" autocomplete="off" aria-controls="global-search-results">
++      <ul id="global-search-results" class="global-search__results" hidden></ul>
++    </div>
+     <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Тема оформления" aria-pressed="false">Светлая тема</button>
+   </header>
+   <main id="main-content" class="events-page">
+diff --git a/factions.html b/factions.html
+index 36f6dd4..bc31572 100644
+--- a/factions.html
++++ b/factions.html
+@@ -17,12 +17,18 @@
+     <nav class="site-nav" aria-label="Основная навигация">
+       <ul class="site-nav__list">
+         <li><a href="wrestlers.html">Рестлеры</a></li>
++        <li><a href="compare.html">Сравнение</a></li>
+         <li><a href="championships.html">Чемпионы</a></li>
+         <li><a href="factions.html" aria-current="page">Группировки</a></li>
+         <li><a href="events.html">События</a></li>
+         <li><a href="videos.html">Видео</a></li>
+       </ul>
+     </nav>
++    <div class="global-search" role="search">
++      <label class="visually-hidden" for="global-search-input">Поиск по сайту</label>
++      <input id="global-search-input" class="global-search__input" type="search" placeholder="Поиск: рестлеры, титулы, группировки, события" autocomplete="off" aria-controls="global-search-results">
++      <ul id="global-search-results" class="global-search__results" hidden></ul>
++    </div>
+     <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Тема оформления" aria-pressed="false">Светлая тема</button>
+   </header>
+   <main id="main-content" class="factions-page">
+diff --git a/index.html b/index.html
+index 0e6d9c6..fa974c9 100644
+--- a/index.html
++++ b/index.html
+@@ -17,12 +17,18 @@
+     <nav class="site-nav" aria-label="Основная навигация">
+       <ul class="site-nav__list">
+         <li><a href="wrestlers.html">Рестлеры</a></li>
++        <li><a href="compare.html">Сравнение</a></li>
+         <li><a href="championships.html">Чемпионы</a></li>
+         <li><a href="factions.html">Группировки</a></li>
+         <li><a href="events.html">События</a></li>
+         <li><a href="videos.html">Видео</a></li>
+       </ul>
+     </nav>
++    <div class="global-search" role="search">
++      <label class="visually-hidden" for="global-search-input">Поиск по сайту</label>
++      <input id="global-search-input" class="global-search__input" type="search" placeholder="Поиск: рестлеры, титулы, группировки, события" autocomplete="off" aria-controls="global-search-results">
++      <ul id="global-search-results" class="global-search__results" hidden></ul>
++    </div>
+     <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Тема оформления" aria-pressed="false">Светлая тема</button>
+   </header>
+   <main id="main-content" class="home-page">
+diff --git a/js/main.js b/js/main.js
+index 7fc2563..3fce7e4 100644
+--- a/js/main.js
++++ b/js/main.js
+@@ -351,7 +351,9 @@ function renderWrestlerProfile(data) {
+   favoriteButton.type = "button";
+   favoriteButton.dataset.favoriteId = wrestler.id;
+   favoriteButton.setAttribute("aria-pressed", String(favoriteIds.has(wrestler.id)));
+-  profile.append(heading, details, favoriteButton);
++  const compareLink = createElement("a", "Сравнить с другим рестлером");
++  compareLink.href = `compare.html?a=${encodeURIComponent(wrestler.id)}`;
++  profile.append(heading, details, favoriteButton, document.createTextNode(" "), compareLink);
+ 
+   const facts = createElement("dl", undefined, "profile-facts");
+   [
+@@ -663,6 +665,121 @@ function initializeFavoriteControls() {
+   });
+ }
+ 
++function initializeGlobalSearch(data) {
++  const input = document.getElementById("global-search-input");
++  const results = document.getElementById("global-search-results");
++  if (!input || !results) return;
++
++  const entries = [
++    ...data.wrestlers.map((item) => ({ kind: "Рестлер", title: item.name, href: `wrestler.html?id=${encodeURIComponent(item.id)}` })),
++    ...data.championships.map((item) => ({ kind: "Титул", title: item.name, href: "championships.html" })),
++    ...data.factions.map((item) => ({ kind: "Группировка", title: item.name, href: "factions.html" })),
++    ...data.events.map((item) => ({ kind: "Событие", title: item.name, href: `event.html?id=${encodeURIComponent(item.id)}` }))
++  ];
++
++  function close() {
++    results.hidden = true;
++    results.replaceChildren();
++  }
++
++  function update() {
++    const query = input.value.trim().toLocaleLowerCase("ru");
++    if (query.length < 2) return close();
++
++    const found = entries.filter((entry) => entry.title.toLocaleLowerCase("ru").includes(query)).slice(0, 8);
++    results.replaceChildren();
++    if (found.length === 0) {
++      results.append(createElement("li", "Ничего не найдено", "global-search__empty"));
++    }
++    found.forEach((entry) => {
++      const item = createElement("li");
++      const link = createElement("a");
++      link.href = entry.href;
++      const avatar = createElement("span", initials(entry.title), "global-search__avatar");
++      avatar.setAttribute("aria-hidden", "true");
++      const text = createElement("span");
++      text.append(createElement("strong", entry.title), createElement("br"), createElement("span", entry.kind, "global-search__kind"));
++      link.append(avatar, text);
++      item.append(link);
++      results.append(item);
++    });
++    results.hidden = false;
++  }
++
++  input.addEventListener("input", update);
++  input.addEventListener("keydown", (event) => {
++    if (event.key === "Escape") close();
++    if (event.key === "Enter") {
++      event.preventDefault();
++      results.querySelector("a")?.click();
++    }
++  });
++  document.addEventListener("click", (event) => {
++    if (!event.target.closest(".global-search")) close();
++  });
++}
++
++function renderCompare(data) {
++  const first = document.getElementById("compare-first");
++  const second = document.getElementById("compare-second");
++  const output = document.getElementById("compare-result");
++  if (!first || !second || !output) return;
++
++  const wrestlers = [...data.wrestlers].sort((a, b) => a.name.localeCompare(b.name, "ru"));
++  const params = new URLSearchParams(window.location.search);
++  [first, second].forEach((select) => {
++    select.add(new Option("— выберите —", ""));
++    wrestlers.forEach((wrestler) => select.add(new Option(wrestler.name, wrestler.id)));
++  });
++  first.value = findWrestler(data, params.get("a")) ? params.get("a") : "";
++  second.value = findWrestler(data, params.get("b")) ? params.get("b") : "";
++
++  function currentTitles(wrestler) {
++    return data.championships
++      .filter((title) => title.status === "active" && title.reigns.some((reign) => reign.endedAt === null && reign.championIds.includes(wrestler.id)))
++      .map((title) => title.name);
++  }
++
++  function column(wrestler) {
++    const box = createElement("section", undefined, "compare-column");
++    const heading = createElement("h2");
++    heading.append(createWrestlerLink(wrestler));
++    const facts = createElement("dl", undefined, "profile-facts");
++    const titles = currentTitles(wrestler);
++    [
++      ["Бренд", wrestler.brands?.length ? wrestler.brands.join(", ") : null],
++      ["Рост", wrestler.heightImperial],
++      ["Вес", wrestler.weightLbs ? `${wrestler.weightLbs} lbs` : null],
++      ["Родной город", wrestler.hometown],
++      ["Фирменный приём", wrestler.signatureMove],
++      ["Текущие титулы", titles.length ? titles.join("; ") : "нет в базе"],
++      ["Достижения", wrestler.careerHighlights?.length ? wrestler.careerHighlights.join("; ") : null],
++      ["Проверено", formatDate(wrestler.verifiedAt)]
++    ].forEach(([label, value]) => facts.append(createElement("dt", label), createElement("dd", value || "Нет данных")));
++    box.append(heading, facts);
++    return box;
++  }
++
++  function update() {
++    const a = findWrestler(data, first.value);
++    const b = findWrestler(data, second.value);
++    output.replaceChildren();
++    if (!a || !b) {
++      output.append(createElement("p", "Выберите двух рестлеров."));
++      return;
++    }
++    if (a.id === b.id) {
++      output.append(createElement("p", "Выберите двух разных рестлеров."));
++      return;
++    }
++    output.append(column(a), column(b));
++  }
++
++  first.addEventListener("change", update);
++  second.addEventListener("change", update);
++  update();
++}
++
+ function showLoadError(error) {
+   console.error(error);
+   const message = createElement(
+@@ -686,6 +803,8 @@ loadSiteData()
+     renderEvents(data);
+     renderEventDetails(data);
+     renderVideos(data);
++    initializeGlobalSearch(data);
++    renderCompare(data);
+   })
+   .catch(showLoadError);
+ 
+diff --git a/videos.html b/videos.html
+index bd0dce6..d9fcfa4 100644
+--- a/videos.html
++++ b/videos.html
+@@ -17,12 +17,18 @@
+     <nav class="site-nav" aria-label="Основная навигация">
+       <ul class="site-nav__list">
+         <li><a href="wrestlers.html">Рестлеры</a></li>
++        <li><a href="compare.html">Сравнение</a></li>
+         <li><a href="championships.html">Чемпионы</a></li>
+         <li><a href="factions.html">Группировки</a></li>
+         <li><a href="events.html">События</a></li>
+         <li><a href="videos.html" aria-current="page">Видео</a></li>
+       </ul>
+     </nav>
++    <div class="global-search" role="search">
++      <label class="visually-hidden" for="global-search-input">Поиск по сайту</label>
++      <input id="global-search-input" class="global-search__input" type="search" placeholder="Поиск: рестлеры, титулы, группировки, события" autocomplete="off" aria-controls="global-search-results">
++      <ul id="global-search-results" class="global-search__results" hidden></ul>
++    </div>
+     <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Тема оформления" aria-pressed="false">Светлая тема</button>
+   </header>
+   <main id="main-content" class="videos-page">
+diff --git a/wrestler.html b/wrestler.html
+index 77440a5..78f3486 100644
+--- a/wrestler.html
++++ b/wrestler.html
+@@ -17,12 +17,18 @@
+     <nav class="site-nav" aria-label="Основная навигация">
+       <ul class="site-nav__list">
+         <li><a href="wrestlers.html" aria-current="page">Рестлеры</a></li>
++        <li><a href="compare.html">Сравнение</a></li>
+         <li><a href="championships.html">Чемпионы</a></li>
+         <li><a href="factions.html">Группировки</a></li>
+         <li><a href="events.html">События</a></li>
+         <li><a href="videos.html">Видео</a></li>
+       </ul>
+     </nav>
++    <div class="global-search" role="search">
++      <label class="visually-hidden" for="global-search-input">Поиск по сайту</label>
++      <input id="global-search-input" class="global-search__input" type="search" placeholder="Поиск: рестлеры, титулы, группировки, события" autocomplete="off" aria-controls="global-search-results">
++      <ul id="global-search-results" class="global-search__results" hidden></ul>
++    </div>
+     <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Тема оформления" aria-pressed="false">Светлая тема</button>
+   </header>
+   <main id="main-content" class="wrestler-page">
+diff --git a/wrestlers.html b/wrestlers.html
+index 2f6577f..dfb8009 100644
+--- a/wrestlers.html
++++ b/wrestlers.html
+@@ -17,12 +17,18 @@
+     <nav class="site-nav" aria-label="Основная навигация">
+       <ul class="site-nav__list">
+         <li><a href="wrestlers.html" aria-current="page">Рестлеры</a></li>
++        <li><a href="compare.html">Сравнение</a></li>
+         <li><a href="championships.html">Чемпионы</a></li>
+         <li><a href="factions.html">Группировки</a></li>
+         <li><a href="events.html">События</a></li>
+         <li><a href="videos.html">Видео</a></li>
+       </ul>
+     </nav>
++    <div class="global-search" role="search">
++      <label class="visually-hidden" for="global-search-input">Поиск по сайту</label>
++      <input id="global-search-input" class="global-search__input" type="search" placeholder="Поиск: рестлеры, титулы, группировки, события" autocomplete="off" aria-controls="global-search-results">
++      <ul id="global-search-results" class="global-search__results" hidden></ul>
++    </div>
+     <div class="header-actions">
+       <button id="register-open" class="header-button" type="button" aria-haspopup="dialog">Регистрация</button>
+       <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Тема оформления" aria-pressed="false">Светлая тема</button>
+-- 
+2.43.0
+
+
+From 0126322d762de45af41f743cf07f1e5b363cf173 Mon Sep 17 00:00:00 2001
+From: claude <claude@example.com>
+Date: Wed, 9 Dec 2026 11:35:53 +0000
+Subject: [PATCH 4/6] =?UTF-8?q?=D0=94=D0=BE=D0=B1=D0=B0=D0=B2=D0=B8=D1=82?=
+ =?UTF-8?q?=D1=8C=20=D0=BF=D1=80=D0=BE=D1=84=D0=B8=D0=BB=D1=8C=20Liv=20Mor?=
+ =?UTF-8?q?gan=20=D0=B8=D0=B7=20=D0=BE=D1=84=D0=B8=D1=86=D0=B8=D0=B0=D0=BB?=
+ =?UTF-8?q?=D1=8C=D0=BD=D0=BE=D0=B3=D0=BE=20=D0=B8=D1=81=D1=82=D0=BE=D1=87?=
+ =?UTF-8?q?=D0=BD=D0=B8=D0=BA=D0=B0?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ data/wrestlers.json | 17 +++++++++++++++--
+ 1 file changed, 15 insertions(+), 2 deletions(-)
+
+diff --git a/data/wrestlers.json b/data/wrestlers.json
+index 789b727..cb3e9a0 100644
+--- a/data/wrestlers.json
++++ b/data/wrestlers.json
+@@ -52,10 +52,23 @@
+     "id": "liv-morgan",
+     "name": "Liv Morgan",
+     "promotion": "wwe",
+-    "brands": [],
++    "brands": [
++      "RAW"
++    ],
+     "status": "unknown",
+     "sourceUrl": "https://www.wwe.com/superstars/liv-morgan",
+-    "verifiedAt": "2026-12-08"
++    "verifiedAt": "2026-12-09",
++    "heightImperial": "5'3\"",
++    "hometown": "Elmwood Park, N.J.",
++    "signatureMove": "Oblivion",
++    "careerHighlights": [
++      "2024 WWE Women's Crown Jewel Champion",
++      "Women's World Champion (x3)",
++      "WWE Women's Tag Team Champion (x4)",
++      "2022 Women's Money in the Bank winner",
++      "2026 Women's Royal Rumble Winner"
++    ],
++    "bio": "По данным официального профиля WWE: бывшая чирлидерша, начинала на основном ростере в The Riott Squad. В 2022 году выиграла Money in the Bank и сразу забрала титул чемпионки SmackDown, четыре раза завоёвывала женские командные титулы в паре с Raquel Rodriguez. В 2026 году выиграла Royal Rumble и на WrestleMania 42 победила Stephanie Vaquer, став чемпионкой Women's World Championship."
+   },
+   {
+     "id": "tiffany-stratton",
+-- 
+2.43.0
+
+
+From 0c0c81d22bf72450f02bae0fb02f7e26896ee18f Mon Sep 17 00:00:00 2001
+From: claude <claude@example.com>
+Date: Wed, 9 Dec 2026 11:36:29 +0000
+Subject: [PATCH 5/6] =?UTF-8?q?=D0=94=D0=BE=D0=B1=D0=B0=D0=B2=D0=B8=D1=82?=
+ =?UTF-8?q?=D1=8C=20=D0=BF=D1=80=D0=BE=D1=84=D0=B8=D0=BB=D1=8C=20Tiffany?=
+ =?UTF-8?q?=20Stratton=20=D0=B8=D0=B7=20=D0=BE=D1=84=D0=B8=D1=86=D0=B8?=
+ =?UTF-8?q?=D0=B0=D0=BB=D1=8C=D0=BD=D0=BE=D0=B3=D0=BE=20=D0=B8=D1=81=D1=82?=
+ =?UTF-8?q?=D0=BE=D1=87=D0=BD=D0=B8=D0=BA=D0=B0?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ data/wrestlers.json | 15 +++++++++++++--
+ 1 file changed, 13 insertions(+), 2 deletions(-)
+
+diff --git a/data/wrestlers.json b/data/wrestlers.json
+index cb3e9a0..e43e4e5 100644
+--- a/data/wrestlers.json
++++ b/data/wrestlers.json
+@@ -74,10 +74,21 @@
+     "id": "tiffany-stratton",
+     "name": "Tiffany Stratton",
+     "promotion": "wwe",
+-    "brands": [],
++    "brands": [
++      "SmackDown"
++    ],
+     "status": "unknown",
+     "sourceUrl": "https://www.wwe.com/superstars/tiffany-stratton",
+-    "verifiedAt": "2026-12-08"
++    "verifiedAt": "2026-12-09",
++    "hometown": "Minneapolis, Minnesota",
++    "signatureMove": "Prettiest Moonsault Ever",
++    "careerHighlights": [
++      "WWE Women's Champion (x2)",
++      "Women's United States Champion",
++      "Women's Money in the Bank winner (2024, 2026)",
++      "NXT Women's Champion"
++    ],
++    "bio": "По данным официального профиля WWE: гимнастка, входившая в сборную США 2016 года. Доминировала в NXT как чемпионка NXT Women's Championship, после Royal Rumble 2024 перешла на SmackDown и в том же году выиграла Money in the Bank. В начале 2025 года обналичила контракт и стала чемпионкой, позже завоевала и женский титул США, победив Giulia."
+   },
+   {
+     "id": "ethan-page",
+-- 
+2.43.0
+
+
+From 609896b39c80e7a092ee1b68b6d2bea8910a85fb Mon Sep 17 00:00:00 2001
+From: claude <claude@example.com>
+Date: Wed, 9 Dec 2026 11:39:07 +0000
+Subject: [PATCH 6/6] =?UTF-8?q?=D0=94=D0=BE=D0=B1=D0=B0=D0=B2=D0=B8=D1=82?=
+ =?UTF-8?q?=D1=8C=20=D0=B0=D0=BA=D0=BA=D0=B0=D1=83=D0=BD=D1=82=20=D1=81=20?=
+ =?UTF-8?q?=D1=85=D1=8D=D1=88=D0=B5=D0=BC=20=D0=BF=D0=B0=D1=80=D0=BE=D0=BB?=
+ =?UTF-8?q?=D1=8F,=20=D1=83=D0=B2=D0=B5=D0=B4=D0=BE=D0=BC=D0=BB=D0=B5?=
+ =?UTF-8?q?=D0=BD=D0=B8=D1=8F,=20=D0=BF=D0=B5=D1=80=D0=B5=D0=BA=D0=BB?=
+ =?UTF-8?q?=D1=8E=D1=87=D0=B5=D0=BD=D0=B8=D0=B5=20=D0=B2=D0=B8=D0=B4=D0=B0?=
+ =?UTF-8?q?,=20=D1=81=D0=BA=D0=B5=D0=BB=D0=B5=D1=82=D0=BE=D0=BD=D1=8B?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ compare.html   |  14 ---
+ css/style.css  |  84 +++++++++++++++++
+ js/main.js     | 239 ++++++++++++++++++++++++++++++++++++++++++-------
+ wrestlers.html |  23 ++---
+ 4 files changed, 301 insertions(+), 59 deletions(-)
+
+diff --git a/compare.html b/compare.html
+index ceb5d28..6ea4a73 100644
+--- a/compare.html
++++ b/compare.html
+@@ -30,7 +30,6 @@
+       <ul id="global-search-results" class="global-search__results" hidden></ul>
+     </div>
+     <div class="header-actions">
+-      <button id="register-open" class="header-button" type="button" aria-haspopup="dialog">Регистрация</button>
+       <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Тема оформления" aria-pressed="false">Светлая тема</button>
+     </div>
+   </header>
+@@ -43,19 +42,6 @@
+     </form>
+     <div id="compare-result" class="compare-result" aria-live="polite"><p>Выберите двух рестлеров.</p></div>
+   </main>
+-  <dialog id="registration-dialog" class="registration-dialog" aria-labelledby="registration-title">
+-    <form id="registration-form" class="registration-form">
+-      <div class="registration-dialog__header">
+-        <h2 id="registration-title">Регистрация аккаунта</h2>
+-        <button id="registration-close" class="registration-dialog__close" type="button" aria-label="Закрыть окно регистрации">Закрыть</button>
+-      </div>
+-      <div class="form-field"><label for="registration-name">Имя</label><input id="registration-name" name="name" type="text" autocomplete="name" minlength="2" maxlength="50" required></div>
+-      <div class="form-field"><label for="registration-email">Email</label><input id="registration-email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
+-      <div class="form-field"><label for="registration-password">Пароль</label><input id="registration-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></div>
+-      <p id="registration-status" class="registration-form__status" aria-live="polite"></p>
+-      <button type="submit">Создать аккаунт</button>
+-    </form>
+-  </dialog>
+   <footer class="site-footer">
+     <p>Wrestling Hub — неофициальный фан-сайт, не связанный с WWE.</p>
+     <p class="site-footer__note">Составы, титулы и результаты публикуются только после проверки официальных источников.</p>
+diff --git a/css/style.css b/css/style.css
+index ca301d7..97c350c 100644
+--- a/css/style.css
++++ b/css/style.css
+@@ -733,3 +733,87 @@ button:hover {
+     grid-template-columns: repeat(2, minmax(0, 1fr));
+   }
+ }
++
++.catalog-toolbar {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  justify-content: space-between;
++  gap: 8px;
++}
++
++.view-toggle {
++  display: flex;
++  gap: 4px;
++}
++
++.view-toggle button[aria-pressed="true"] {
++  background: var(--color-accent);
++  color: #ffffff;
++}
++
++.wrestler-list--rows > li {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  gap: 12px;
++}
++
++.wrestler-list--rows > li h2 {
++  margin: 0;
++}
++
++.toast-region {
++  position: fixed;
++  z-index: 20;
++  right: 16px;
++  bottom: 16px;
++  left: 16px;
++  display: grid;
++  max-width: 360px;
++  gap: 8px;
++  margin-left: auto;
++  pointer-events: none;
++}
++
++.toast {
++  margin: 0;
++  padding: 12px 16px;
++  border-radius: var(--radius-card);
++  border-inline-start: 4px solid var(--color-teal);
++  background: var(--color-header);
++  color: var(--color-header-text);
++  box-shadow: var(--shadow-card);
++}
++
++.toast--error {
++  border-inline-start-color: var(--color-accent);
++}
++
++.account-note {
++  color: var(--color-muted);
++  font-size: 0.85rem;
++}
++
++.account-switch {
++  margin-left: 8px;
++}
++
++.skeleton-card {
++  min-height: 96px;
++  background: linear-gradient(90deg, var(--color-surface) 25%, var(--color-border) 50%, var(--color-surface) 75%) !important;
++  background-size: 200% 100% !important;
++  animation: skeleton-shimmer 1.4s linear infinite;
++}
++
++@keyframes skeleton-shimmer {
++  to {
++    background-position: -200% 0;
++  }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .skeleton-card {
++    animation: none;
++  }
++}
+diff --git a/js/main.js b/js/main.js
+index 3fce7e4..10b86f1 100644
+--- a/js/main.js
++++ b/js/main.js
+@@ -17,7 +17,9 @@ const statusNames = {
+ const favoritesStorageKey = "wrestlingHubFavorites";
+ const recentStorageKey = "wrestlingHubRecentlyViewed";
+ const themeStorageKey = "wrestlingHubTheme";
+-const accountStorageKey = "wrestlingHubAccount";
++const usersStorageKey = "wrestlingHubUsers";
++const sessionStorageKey = "wrestlingHubSession";
++const viewStorageKey = "wrestlingHubCatalogView";
+ let favoriteIds = new Set(readStoredIds(favoritesStorageKey));
+ let siteData;
+ 
+@@ -73,44 +75,185 @@ function initializeTheme() {
+   });
+ }
+ 
+-function initializeRegistration() {
+-  const dialog = document.getElementById("registration-dialog");
+-  const openButton = document.getElementById("register-open");
+-  const closeButton = document.getElementById("registration-close");
+-  const form = document.getElementById("registration-form");
+-  const status = document.getElementById("registration-status");
+-  if (!dialog || !openButton || !closeButton || !form || !status) return;
++function showToast(message, type = "success") {
++  let region = document.getElementById("toast-region");
++  if (!region) {
++    region = createElement("div", undefined, "toast-region");
++    region.id = "toast-region";
++    region.setAttribute("aria-live", "polite");
++    document.body.append(region);
++  }
++  const toast = createElement("p", message, `toast toast--${type}`);
++  region.append(toast);
++  setTimeout(() => toast.remove(), 4000);
++}
+ 
++function readUsers() {
+   try {
+-    const account = JSON.parse(readStoredValue(accountStorageKey, "null"));
+-    if (account?.name) openButton.textContent = `Аккаунт: ${account.name}`;
++    const users = JSON.parse(readStoredValue(usersStorageKey, "[]"));
++    return Array.isArray(users) ? users : [];
+   } catch {
+-    // Invalid account data is ignored.
++    return [];
+   }
++}
+ 
+-  openButton.addEventListener("click", () => {
+-    status.textContent = "";
+-    dialog.showModal();
+-  });
++function toHex(bytes) {
++  return [...new Uint8Array(bytes)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
++}
+ 
+-  closeButton.addEventListener("click", () => dialog.close());
++async function hashPassword(password, saltHex) {
++  const salt = Uint8Array.from(saltHex.match(/../g).map((pair) => parseInt(pair, 16)));
++  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
++  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 210000, hash: "SHA-256" }, key, 256);
++  return toHex(bits);
++}
++
++function currentUser() {
++  const email = readStoredValue(sessionStorageKey, "");
++  return readUsers().find((user) => user.email === email) ?? null;
++}
+ 
++function initializeAccount() {
++  let actions = document.querySelector(".header-actions");
++  if (!actions) {
++    const header = document.querySelector(".site-header");
++    if (!header) return;
++    actions = createElement("div", undefined, "header-actions");
++    const theme = document.getElementById("theme-toggle");
++    if (theme) actions.append(theme);
++    header.append(actions);
++  }
++
++  const button = createElement("button", "Войти", "header-button");
++  button.id = "account-open";
++  button.type = "button";
++  button.setAttribute("aria-haspopup", "dialog");
++  actions.prepend(button);
++
++  const dialog = createElement("dialog", undefined, "registration-dialog");
++  dialog.setAttribute("aria-labelledby", "account-title");
++  document.body.append(dialog);
++
++  function refreshButton() {
++    const user = currentUser();
++    button.textContent = user ? `Аккаунт: ${user.name}` : "Войти";
++  }
++
++  function field(id, label, type, attributes = {}) {
++    const wrapper = createElement("div", undefined, "form-field");
++    const labelElement = createElement("label", label);
++    labelElement.htmlFor = id;
++    const input = createElement("input");
++    input.id = id;
++    input.name = id;
++    input.type = type;
++    Object.entries(attributes).forEach(([name, value]) => input.setAttribute(name, value));
++    wrapper.append(labelElement, input);
++    return wrapper;
++  }
++
++  function render(mode) {
++    const user = currentUser();
++    const form = createElement("form", undefined, "registration-form");
++    const header = createElement("div", undefined, "registration-dialog__header");
++    const title = createElement("h2", user ? "Мой аккаунт" : mode === "login" ? "Вход" : "Регистрация");
++    title.id = "account-title";
++    const close = createElement("button", "Закрыть", "registration-dialog__close");
++    close.type = "button";
++    close.addEventListener("click", () => dialog.close());
++    header.append(title, close);
++    const status = createElement("p", undefined, "registration-form__status");
++    status.setAttribute("aria-live", "polite");
++    const note = createElement(
++      "p",
++      "Демо-режим: данные хранятся только в этом браузере (LocalStorage). Пароль хранится в виде соли и PBKDF2-хэша, но без сервера это не заменяет настоящую авторизацию.",
++      "account-note"
++    );
++    form.append(header);
++
++    if (user) {
++      form.append(field("account-name", "Имя", "text", { minlength: 2, maxlength: 50, required: "", value: user.name }));
++      const email = createElement("p", `Email: ${user.email}`);
++      const save = createElement("button", "Сохранить имя");
++      save.type = "submit";
++      const logout = createElement("button", "Выйти");
++      logout.type = "button";
++      logout.addEventListener("click", () => {
++        writeStoredValue(sessionStorageKey, "");
++        refreshButton();
++        dialog.close();
++        showToast("Вы вышли из аккаунта");
++      });
++      form.append(email, status, save, document.createTextNode(" "), logout, note);
++      form.addEventListener("submit", (event) => {
++        event.preventDefault();
++        if (!form.reportValidity()) return;
++        const name = form.elements["account-name"].value.trim();
++        const users = readUsers().map((entry) => (entry.email === user.email ? { ...entry, name } : entry));
++        writeStoredValue(usersStorageKey, JSON.stringify(users));
++        refreshButton();
++        showToast("Имя обновлено");
++      });
++    } else {
++      if (mode === "register") form.append(field("account-name", "Имя", "text", { minlength: 2, maxlength: 50, required: "", autocomplete: "name" }));
++      form.append(
++        field("account-email", "Email", "email", { maxlength: 254, required: "", autocomplete: "email" }),
++        field("account-password", "Пароль", "password", { minlength: 8, maxlength: 128, required: "", autocomplete: mode === "login" ? "current-password" : "new-password" })
++      );
++      const submit = createElement("button", mode === "login" ? "Войти" : "Создать аккаунт");
++      submit.type = "submit";
++      const switcher = createElement("button", mode === "login" ? "Нет аккаунта? Регистрация" : "Уже есть аккаунт? Войти", "account-switch");
++      switcher.type = "button";
++      switcher.addEventListener("click", () => render(mode === "login" ? "register" : "login"));
++      form.append(status, submit, switcher, note);
++      form.addEventListener("submit", async (event) => {
++        event.preventDefault();
++        if (!form.reportValidity()) return;
++        if (!globalThis.crypto?.subtle) {
++          status.textContent = "Хэширование недоступно: откройте сайт через HTTPS или localhost.";
++          showToast("Не удалось выполнить действие", "error");
++          return;
++        }
++        const email = form.elements["account-email"].value.trim().toLowerCase();
++        const password = form.elements["account-password"].value;
++        const users = readUsers();
++        const existing = users.find((entry) => entry.email === email);
++        if (mode === "register") {
++          if (existing) {
++            status.textContent = "Аккаунт с таким email уже есть.";
++            showToast("Email уже зарегистрирован", "error");
++            return;
++          }
++          const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
++          const name = form.elements["account-name"].value.trim();
++          users.push({ email, name, salt, hash: await hashPassword(password, salt) });
++          writeStoredValue(usersStorageKey, JSON.stringify(users));
++          writeStoredValue(sessionStorageKey, email);
++          showToast("Аккаунт создан в демо-режиме");
++        } else {
++          if (!existing || (await hashPassword(password, existing.salt)) !== existing.hash) {
++            status.textContent = "Неверный email или пароль.";
++            showToast("Не удалось войти", "error");
++            return;
++          }
++          writeStoredValue(sessionStorageKey, email);
++          showToast("Вы вошли в аккаунт");
++        }
++        refreshButton();
++        dialog.close();
++      });
++    }
++    dialog.replaceChildren(form);
++  }
++
++  button.addEventListener("click", () => {
++    render(currentUser() ? "profile" : "login");
++    dialog.showModal();
++  });
+   dialog.addEventListener("click", (event) => {
+     if (event.target === dialog) dialog.close();
+   });
+-
+-  form.addEventListener("submit", (event) => {
+-    event.preventDefault();
+-    if (!form.reportValidity()) return;
+-
+-    const formData = new FormData(form);
+-    const name = String(formData.get("name")).trim();
+-    const email = String(formData.get("email")).trim();
+-    writeStoredValue(accountStorageKey, JSON.stringify({ name, email }));
+-    openButton.textContent = `Аккаунт: ${name}`;
+-    status.textContent = "Аккаунт успешно создан в демо-режиме.";
+-    form.reset();
+-  });
++  refreshButton();
+ }
+ 
+ function createElement(tagName, text, className) {
+@@ -224,6 +367,11 @@ function createWrestlerCard(wrestler) {
+   return item;
+ }
+ 
++function countActiveTitles(data, wrestlerId) {
++  return data.championships.filter((title) => title.status === "active"
++    && title.reigns.some((reign) => reign.endedAt === null && reign.championIds.includes(wrestlerId))).length;
++}
++
+ function renderWrestlerCatalog(data) {
+   const list = document.getElementById("wrestler-list");
+   const form = document.querySelector(".wrestlers-page__filters");
+@@ -245,6 +393,8 @@ function renderWrestlerCatalog(data) {
+     name: (first, second) => first.name.localeCompare(second.name, "ru"),
+     brand: (first, second) => (first.brands?.[0] ?? "").localeCompare(second.brands?.[0] ?? "", "ru")
+       || first.name.localeCompare(second.name, "ru"),
++    titles: (first, second) => countActiveTitles(data, second.id) - countActiveTitles(data, first.id)
++      || first.name.localeCompare(second.name, "ru"),
+     status: (first, second) => statusOrder.indexOf(first.status) - statusOrder.indexOf(second.status)
+       || first.name.localeCompare(second.name, "ru")
+   };
+@@ -293,6 +443,18 @@ function renderWrestlerCatalog(data) {
+     renderResults();
+   }
+ 
++  const gridButton = document.getElementById("view-grid");
++  const listButton = document.getElementById("view-list");
++  function setView(view) {
++    list.classList.toggle("wrestler-list--rows", view === "list");
++    gridButton?.setAttribute("aria-pressed", String(view !== "list"));
++    listButton?.setAttribute("aria-pressed", String(view === "list"));
++    writeStoredValue(viewStorageKey, view);
++  }
++  gridButton?.addEventListener("click", () => setView("grid"));
++  listButton?.addEventListener("click", () => setView("list"));
++  setView(readStoredValue(viewStorageKey, "grid") === "list" ? "list" : "grid");
++
+   updateBrandOptions();
+   renderResults();
+   search.addEventListener("input", applyFilters);
+@@ -654,6 +816,8 @@ function initializeFavoriteControls() {
+       favoriteIds.add(wrestlerId);
+     }
+     writeStoredValue(favoritesStorageKey, JSON.stringify([...favoriteIds]));
++    const favoriteName = siteData ? findWrestler(siteData, wrestlerId)?.name : null;
++    showToast(`${favoriteName ?? "Рестлер"}: ${favoriteIds.has(wrestlerId) ? "добавлен в избранное" : "убран из избранного"}`);
+ 
+     document.querySelectorAll("[data-favorite-id]").forEach((favoriteButton) => {
+       const isFavorite = favoriteIds.has(favoriteButton.dataset.favoriteId);
+@@ -780,8 +944,21 @@ function renderCompare(data) {
+   update();
+ }
+ 
++function showSkeletons() {
++  const list = document.getElementById("wrestler-list");
++  if (!list) return;
++  list.replaceChildren(...Array.from({ length: 6 }, () => {
++    const item = createElement("li", undefined, "skeleton-card");
++    item.setAttribute("aria-hidden", "true");
++    return item;
++  }));
++  list.setAttribute("aria-busy", "true");
++}
++
+ function showLoadError(error) {
+   console.error(error);
++  document.querySelectorAll(".skeleton-card").forEach((card) => card.remove());
++  showToast("Не удалось загрузить данные", "error");
+   const message = createElement(
+     "p",
+     "Не удалось загрузить данные. Запусти сайт через локальный веб-сервер и обнови страницу.",
+@@ -791,9 +968,11 @@ function showLoadError(error) {
+   document.querySelector("main")?.prepend(message);
+ }
+ 
++showSkeletons();
+ loadSiteData()
+   .then((data) => {
+     siteData = data;
++    document.getElementById("wrestler-list")?.removeAttribute("aria-busy");
+     renderSourceStatus(data.sourceStatus);
+     renderHome(data);
+     renderWrestlerCatalog(data);
+@@ -809,5 +988,5 @@ loadSiteData()
+   .catch(showLoadError);
+ 
+ initializeTheme();
+-initializeRegistration();
++initializeAccount();
+ initializeFavoriteControls();
+diff --git a/wrestlers.html b/wrestlers.html
+index dfb8009..8b98c6b 100644
+--- a/wrestlers.html
++++ b/wrestlers.html
+@@ -30,7 +30,6 @@
+       <ul id="global-search-results" class="global-search__results" hidden></ul>
+     </div>
+     <div class="header-actions">
+-      <button id="register-open" class="header-button" type="button" aria-haspopup="dialog">Регистрация</button>
+       <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Тема оформления" aria-pressed="false">Светлая тема</button>
+     </div>
+   </header>
+@@ -72,6 +71,7 @@
+           <option value="name" selected>По имени</option>
+           <option value="brand">По бренду</option>
+           <option value="status">По статусу</option>
++          <option value="titles">По числу текущих титулов</option>
+         </select>
+       </div>
+       <div class="form-field form-field--checkbox">
+@@ -80,25 +80,18 @@
+       </div>
+       <button type="reset">Сбросить фильтры</button>
+     </form>
+-    <p id="wrestler-results-count" aria-live="polite"></p>
++    <div class="catalog-toolbar">
++      <p id="wrestler-results-count" aria-live="polite"></p>
++      <div class="view-toggle" role="group" aria-label="Вид каталога">
++        <button id="view-grid" type="button" aria-pressed="true">Сетка</button>
++        <button id="view-list" type="button" aria-pressed="false">Список</button>
++      </div>
++    </div>
+     <ul id="wrestler-list" class="wrestler-list" aria-label="Результаты поиска">
+       <li>Каталог рестлеров появится здесь.</li>
+     </ul>
+     <button id="wrestler-show-more" class="show-more" type="button" hidden>Показать ещё</button>
+   </main>
+-  <dialog id="registration-dialog" class="registration-dialog" aria-labelledby="registration-title">
+-    <form id="registration-form" class="registration-form">
+-      <div class="registration-dialog__header">
+-        <h2 id="registration-title">Регистрация аккаунта</h2>
+-        <button id="registration-close" class="registration-dialog__close" type="button" aria-label="Закрыть окно регистрации">Закрыть</button>
+-      </div>
+-      <div class="form-field"><label for="registration-name">Имя</label><input id="registration-name" name="name" type="text" autocomplete="name" minlength="2" maxlength="50" required></div>
+-      <div class="form-field"><label for="registration-email">Email</label><input id="registration-email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
+-      <div class="form-field"><label for="registration-password">Пароль</label><input id="registration-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></div>
+-      <p id="registration-status" class="registration-form__status" aria-live="polite"></p>
+-      <button type="submit">Создать аккаунт</button>
+-    </form>
+-  </dialog>
+   <footer class="site-footer">
+     <p>Wrestling Hub — неофициальный фан-сайт, не связанный с WWE.</p>
+     <p class="site-footer__note">Составы, титулы и результаты публикуются только после проверки официальных источников.</p>
+-- 
+2.43.0
+
