@@ -1,51 +1,67 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Сравнение двух рестлеров по данным из справочника.">
+  <meta name="description" content="Сравните двух рестлеров по подтверждённым данным: бренд, рост, вес, титулы и достижения.">
+  <meta name="theme-color" content="#0b0d10">
+  <meta property="og:title" content="Сравнение рестлеров — Wrestling Hub">
+  <meta property="og:description" content="Сравните двух рестлеров по подтверждённым данным: бренд, рост, вес, титулы и достижения.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23e0242a'/%3E%3Ctext x='16' y='22' font-size='16' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3EWH%3C/text%3E%3C/svg%3E">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("wrestlingHubTheme")==="light"?"light":"dark"}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=3">
   <title>Сравнение рестлеров — Wrestling Hub</title>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Перейти к содержимому</a>
   <header class="site-header">
-    <a class="site-header__brand" href="index.html">Wrestling Hub</a>
-    <nav class="site-nav" aria-label="Основная навигация">
-      <ul class="site-nav__list">
-        <li><a href="wrestlers.html" >Рестлеры</a></li>
+    <div class="site-header__bar">
+      <a class="site-header__brand" href="index.html"><span class="brand-mark" aria-hidden="true">WH</span>Wrestling Hub</a>
+      <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
+        <span class="nav-toggle__bars" aria-hidden="true"></span><span class="nav-toggle__label">Меню</span>
+      </button>
+      <div id="site-menu" class="site-header__menu">
+        <nav class="site-nav" aria-label="Основная навигация">
+          <ul class="site-nav__list">
+        <li><a href="wrestlers.html">Рестлеры</a></li>
         <li><a href="compare.html" aria-current="page">Сравнение</a></li>
         <li><a href="championships.html">Чемпионы</a></li>
         <li><a href="factions.html">Группировки</a></li>
         <li><a href="events.html">События</a></li>
+        <li><a href="news.html">Новости</a></li>
         <li><a href="videos.html">Видео</a></li>
-      </ul>
-    </nav>
-    <div class="global-search" role="search">
-      <label class="visually-hidden" for="global-search-input">Поиск по сайту</label>
-      <input id="global-search-input" class="global-search__input" type="search" placeholder="Поиск: рестлеры, титулы, группировки, события" autocomplete="off" aria-controls="global-search-results">
-      <ul id="global-search-results" class="global-search__results" hidden></ul>
-    </div>
-    <div class="header-actions">
-      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Тема оформления" aria-pressed="false">Светлая тема</button>
+          </ul>
+        </nav>
+        <div class="global-search" role="search">
+          <label class="visually-hidden" for="global-search-input">Поиск по сайту</label>
+          <input id="global-search-input" class="global-search__input" type="search" placeholder="Поиск по сайту" autocomplete="off" aria-controls="global-search-results" aria-expanded="false">
+          <ul id="global-search-results" class="global-search__results" hidden></ul>
+        </div>
+        <div class="header-actions">
+          <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="true">Тема</button>
+        </div>
+      </div>
     </div>
   </header>
   <main id="main-content" class="compare-page">
+    <noscript><p class="state-card">Для работы сайта нужен включённый JavaScript.</p></noscript>
     <h1>Сравнение рестлеров</h1>
-    <p>Показываются только подтверждённые данные справочника. Если сведений нет, указано «Нет данных».</p>
-    <form class="compare-page__form" id="compare-form">
+    <p class="page-lead">Показываются только подтверждённые данные справочника. Отличающиеся строки подсвечены.</p>
+    <form class="compare-page__form" id="compare-form" aria-label="Выбор рестлеров">
       <div class="form-field"><label for="compare-first">Первый рестлер</label><select id="compare-first" name="a"></select></div>
       <div class="form-field"><label for="compare-second">Второй рестлер</label><select id="compare-second" name="b"></select></div>
+      <button id="compare-swap" class="button button--ghost compare-page__swap" type="button">⇄ Поменять местами</button>
     </form>
-    <div id="compare-result" class="compare-result" aria-live="polite"><p>Выберите двух рестлеров.</p></div>
+    <div id="compare-result" class="compare-result" aria-live="polite"></div>
   </main>
   <footer class="site-footer">
     <p>Wrestling Hub — неофициальный фан-сайт, не связанный с WWE.</p>
-    <p class="site-footer__note">Составы, титулы и результаты публикуются только после проверки официальных источников.</p>
+    <p class="site-footer__note">Составы, титулы, новости и результаты публикуются только после проверки официальных источников.</p>
   </footer>
-  <script type="module" src="js/main.js?v=2"></script>
+  <script type="module" src="js/main.js?v=3"></script>
 </body>
 </html>

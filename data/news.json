@@ -1,0 +1,41 @@
+[
+  {
+    "id": "wrestlemania-43-riyadh-2027",
+    "title": "WrestleMania 43 пройдёт в Эр-Рияде 10 и 11 апреля 2027 года",
+    "promotion": "wwe",
+    "tags": [
+      "Анонс"
+    ],
+    "summary": "WWE совместно с Генеральным управлением развлечений Саудовской Аравии объявила даты WrestleMania 43: шоу займёт два вечера, субботу и воскресенье.",
+    "publishedAt": "2026-12-15",
+    "sourceName": "corporate.wwe.com",
+    "sourceUrl": "https://corporate.wwe.com/about/news/2026/12-15-2026",
+    "verifiedAt": "2026-12-19"
+  },
+  {
+    "id": "saturday-nights-main-event-orlando-2027",
+    "title": "Saturday Night's Main Event вернётся в Орландо 6 марта 2027 года",
+    "promotion": "wwe",
+    "tags": [
+      "Анонс"
+    ],
+    "summary": "Шоу примет Kia Center. Продажа билетов открывается 18 декабря, а накануне действует пресейл, в том числе для участников Club WWE.",
+    "publishedAt": "2026-12-15",
+    "sourceName": "corporate.wwe.com",
+    "sourceUrl": "https://corporate.wwe.com/about/news/2026/12-15-2026-0",
+    "verifiedAt": "2026-12-19"
+  },
+  {
+    "id": "royal-rumble-2027-date",
+    "title": "Royal Rumble 2027 назначен на 6 февраля в Глендейле",
+    "promotion": "wwe",
+    "tags": [
+      "Анонс"
+    ],
+    "summary": "Юбилейное, 40-е шоу серии состоится на State Farm Stadium в Аризоне. В США трансляция пойдёт в приложении ESPN, за пределами США — на Netflix.",
+    "publishedAt": "2026-11-02",
+    "sourceName": "corporate.wwe.com",
+    "sourceUrl": "https://corporate.wwe.com/about/news/2026/11-02-2026",
+    "verifiedAt": "2026-12-19"
+  }
+]

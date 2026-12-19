@@ -1,1 +1,48 @@
-[]
+[
+  {
+    "id": "royal-rumble-2027",
+    "name": "Royal Rumble 2027",
+    "promotion": "wwe",
+    "brand": "Premium Live Event",
+    "status": "upcoming",
+    "startsAt": "2027-02-06",
+    "venue": {
+      "name": "State Farm Stadium",
+      "city": "Glendale, Arizona",
+      "country": "США"
+    },
+    "sourceUrl": "https://www.wwe.com/shows/royalrumble/royal-rumble-2027",
+    "verifiedAt": "2026-12-19",
+    "matches": []
+  },
+  {
+    "id": "saturday-nights-main-event-2027-03-06",
+    "name": "Saturday Night's Main Event",
+    "promotion": "wwe",
+    "status": "upcoming",
+    "startsAt": "2027-03-06",
+    "venue": {
+      "name": "Kia Center",
+      "city": "Orlando, Florida",
+      "country": "США"
+    },
+    "sourceUrl": "https://corporate.wwe.com/about/news/2026/12-15-2026-0",
+    "verifiedAt": "2026-12-19",
+    "matches": []
+  },
+  {
+    "id": "wrestlemania-43",
+    "name": "WrestleMania 43",
+    "promotion": "wwe",
+    "status": "upcoming",
+    "startsAt": "2027-04-10",
+    "endsAt": "2027-04-11",
+    "venue": {
+      "city": "Эр-Рияд",
+      "country": "Саудовская Аравия"
+    },
+    "sourceUrl": "https://corporate.wwe.com/about/news/2026/12-15-2026",
+    "verifiedAt": "2026-12-19",
+    "matches": []
+  }
+]

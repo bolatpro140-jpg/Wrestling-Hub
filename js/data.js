@@ -3,13 +3,18 @@ const dataFiles = {
   championships: "data/championships.json",
   factions: "data/factions.json",
   events: "data/events.json",
-  videos: "data/videos.json"
+  videos: "data/videos.json",
+  news: "data/news.json"
 };
 
-async function fetchJson(path) {
+// Файлы, без которых сайт работает (старые клоны проекта могут их не иметь).
+const optionalFiles = new Set(["news"]);
+
+async function fetchJson(path, optional = false) {
   const response = await fetch(path);
 
   if (!response.ok) {
+    if (optional && response.status === 404) return [];
     throw new Error(`Не удалось загрузить ${path}: ${response.status}`);
   }
 
@@ -40,49 +45,103 @@ function validateSource(record, label) {
     throw new Error(`${label}: добавь sourceUrl и дату verifiedAt в формате YYYY-MM-DD`);
   }
 
+  let protocol;
   try {
-    if (new URL(record.sourceUrl).protocol !== "https:") {
-      throw new Error("Источник должен использовать HTTPS");
-    }
+    protocol = new URL(record.sourceUrl).protocol;
   } catch {
     throw new Error(`${label}: sourceUrl должен быть действительной HTTPS-ссылкой`);
   }
+  if (protocol !== "https:") {
+    throw new Error(`${label}: источник должен использовать HTTPS`);
+  }
 }
 
-function validateRecords(data) {
-  Object.entries(data).forEach(([name, records]) => {
-    records.forEach((record, index) => {
-      const label = `${name}[${index}]`;
-      validateSource(record, label);
+function validateRecord(name, record, label) {
+  if (!record || typeof record.id !== "string" || !record.id) {
+    throw new Error(`${label}: у записи нет id`);
+  }
+  validateSource(record, label);
 
-      if (name === "championships") {
-        record.reigns.forEach((reign, reignIndex) => {
-          validateSource(reign, `${label}.reigns[${reignIndex}]`);
-        });
+  if (name === "championships") {
+    record.reigns ??= [];
+    record.reigns.forEach((reign, index) => {
+      validateSource(reign, `${label}.reigns[${index}]`);
+      if (!Array.isArray(reign.championIds)) throw new Error(`${label}.reigns[${index}]: нужен массив championIds`);
+    });
+  }
+
+  if (name === "factions") {
+    record.memberships ??= [];
+  }
+
+  if (name === "events") {
+    record.matches ??= [];
+    record.venue ??= {};
+    record.matches.forEach((match, index) => {
+      const matchLabel = `${label}.matches[${index}]`;
+      validateSource(match, matchLabel);
+      match.participantIds ??= [];
+      match.winnerIds ??= [];
+      if (record.status === "upcoming" && !["confirmed", "rumor"].includes(match.confirmationStatus)) {
+        throw new Error(`${matchLabel}: у будущего матча укажи confirmed или rumor`);
       }
+    });
+  }
 
-      if (name === "events") {
-        record.matches.forEach((match, matchIndex) => {
-          const matchLabel = `${label}.matches[${matchIndex}]`;
-          validateSource(match, matchLabel);
-          if (record.status === "upcoming" && !["confirmed", "rumor"].includes(match.confirmationStatus)) {
-            throw new Error(`${matchLabel}: у будущего матча укажи confirmed или rumor`);
-          }
-        });
+  if (name === "news" && (typeof record.title !== "string" || !/^\d{4}-\d{2}-\d{2}/.test(record.publishedAt ?? ""))) {
+    throw new Error(`${label}: у новости нужны title и publishedAt`);
+  }
+}
+
+// Невалидная запись отбрасывается и попадает в warnings — один плохой элемент
+// больше не ломает весь сайт. Правило README сохранено: без источника запись не публикуется.
+function validateRecords(data) {
+  const warnings = [];
+  const clean = {};
+
+  Object.entries(data).forEach(([name, records]) => {
+    clean[name] = records.filter((record, index) => {
+      try {
+        validateRecord(name, record, `${name}[${index}]`);
+        return true;
+      } catch (error) {
+        warnings.push(error.message);
+        console.warn(error.message);
+        return false;
       }
     });
   });
+
+  return { clean, warnings };
+}
+
+// Индексы считаются один раз: карточки и сортировка не ищут по массивам на каждый рендер.
+export function buildIndex(data) {
+  const wrestlersById = new Map(data.wrestlers.map((wrestler) => [wrestler.id, wrestler]));
+  const activeTitlesByWrestler = new Map();
+
+  data.championships.forEach((championship) => {
+    if (championship.status !== "active") return;
+    const reign = championship.reigns.find((entry) => entry.endedAt == null);
+    reign?.championIds.forEach((id) => {
+      if (!activeTitlesByWrestler.has(id)) activeTitlesByWrestler.set(id, []);
+      activeTitlesByWrestler.get(id).push({ championship, reign });
+    });
+  });
+
+  return { wrestlersById, activeTitlesByWrestler };
 }
 
 export async function loadSiteData() {
   const [entries, sourceStatus] = await Promise.all([
     Promise.all(
-      Object.entries(dataFiles).map(async ([name, path]) => [name, await fetchJson(path)])
+      Object.entries(dataFiles).map(async ([name, path]) => [name, await fetchJson(path, optionalFiles.has(name))])
     ),
     fetchSourceStatus()
   ]);
 
-  const data = Object.fromEntries(entries);
-  validateRecords(data);
-  return { ...data, sourceStatus };
+  const { clean, warnings } = validateRecords(Object.fromEntries(entries));
+  const data = { ...clean, sourceStatus, warnings };
+  data.index = buildIndex(data);
+  return data;
 }

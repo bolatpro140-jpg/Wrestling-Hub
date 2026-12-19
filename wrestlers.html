@@ -1,85 +1,99 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Каталог рестлеров разных промоушенов с поиском и фильтрами.">
+  <meta name="description" content="Каталог рестлеров с поиском, фильтрами по промоушену, бренду и статусу, сортировкой и избранным.">
+  <meta name="theme-color" content="#0b0d10">
+  <meta property="og:title" content="Рестлеры — Wrestling Hub">
+  <meta property="og:description" content="Каталог рестлеров с поиском, фильтрами по промоушену, бренду и статусу, сортировкой и избранным.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23e0242a'/%3E%3Ctext x='16' y='22' font-size='16' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3EWH%3C/text%3E%3C/svg%3E">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("wrestlingHubTheme")==="light"?"light":"dark"}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=3">
   <title>Рестлеры — Wrestling Hub</title>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Перейти к содержимому</a>
   <header class="site-header">
-    <a class="site-header__brand" href="index.html">Wrestling Hub</a>
-    <nav class="site-nav" aria-label="Основная навигация">
-      <ul class="site-nav__list">
+    <div class="site-header__bar">
+      <a class="site-header__brand" href="index.html"><span class="brand-mark" aria-hidden="true">WH</span>Wrestling Hub</a>
+      <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
+        <span class="nav-toggle__bars" aria-hidden="true"></span><span class="nav-toggle__label">Меню</span>
+      </button>
+      <div id="site-menu" class="site-header__menu">
+        <nav class="site-nav" aria-label="Основная навигация">
+          <ul class="site-nav__list">
         <li><a href="wrestlers.html" aria-current="page">Рестлеры</a></li>
         <li><a href="compare.html">Сравнение</a></li>
         <li><a href="championships.html">Чемпионы</a></li>
         <li><a href="factions.html">Группировки</a></li>
         <li><a href="events.html">События</a></li>
+        <li><a href="news.html">Новости</a></li>
         <li><a href="videos.html">Видео</a></li>
-      </ul>
-    </nav>
-    <div class="global-search" role="search">
-      <label class="visually-hidden" for="global-search-input">Поиск по сайту</label>
-      <input id="global-search-input" class="global-search__input" type="search" placeholder="Поиск: рестлеры, титулы, группировки, события" autocomplete="off" aria-controls="global-search-results">
-      <ul id="global-search-results" class="global-search__results" hidden></ul>
-    </div>
-    <div class="header-actions">
-      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Тема оформления" aria-pressed="false">Светлая тема</button>
+          </ul>
+        </nav>
+        <div class="global-search" role="search">
+          <label class="visually-hidden" for="global-search-input">Поиск по сайту</label>
+          <input id="global-search-input" class="global-search__input" type="search" placeholder="Поиск по сайту" autocomplete="off" aria-controls="global-search-results" aria-expanded="false">
+          <ul id="global-search-results" class="global-search__results" hidden></ul>
+        </div>
+        <div class="header-actions">
+          <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="true">Тема</button>
+        </div>
+      </div>
     </div>
   </header>
   <main id="main-content" class="wrestlers-page">
+    <noscript><p class="state-card">Для работы сайта нужен включённый JavaScript.</p></noscript>
     <h1>Рестлеры</h1>
-    <form class="wrestlers-page__filters" role="search">
-      <div class="form-field">
-        <label for="wrestler-search">Поиск по имени</label>
-        <input id="wrestler-search" name="q" type="search">
-      </div>
-      <div class="form-field">
-        <label for="promotion-filter">Промоушен</label>
-        <select id="promotion-filter" name="promotion">
-          <option value="">Все промоушены</option>
-          <option value="wwe">WWE</option>
-          <option value="aew">AEW</option>
-        </select>
-      </div>
-      <div class="form-field">
-        <label for="brand-filter">Бренд</label>
-        <select id="brand-filter" name="brand">
-          <option value="">Все бренды</option>
-        </select>
-      </div>
-      <div class="form-field">
-        <label for="status-filter">Статус</label>
-        <select id="status-filter" name="status">
-          <option value="">Любой статус</option>
-          <option value="active">Активен</option>
-          <option value="part-time">Выступает время от времени</option>
-          <option value="inactive">Не выступает</option>
-          <option value="retired">Завершил карьеру</option>
-          <option value="unknown">Нет данных</option>
-        </select>
-      </div>
-      <div class="form-field">
-        <label for="wrestler-sort">Сортировка</label>
-        <select id="wrestler-sort" name="sort">
-          <option value="name" selected>По имени</option>
-          <option value="brand">По бренду</option>
-          <option value="status">По статусу</option>
-          <option value="titles">По числу текущих титулов</option>
-        </select>
-      </div>
-      <div class="form-field form-field--checkbox">
-        <input id="favorites-only" name="favorites" type="checkbox">
-        <label for="favorites-only">Только избранные</label>
-      </div>
-      <button type="reset">Сбросить фильтры</button>
-    </form>
+    <p class="page-lead">Ищите по имени, фильтруйте по бренду и статусу, сохраняйте любимых рестлеров в избранное.</p>
+    <details class="filters-panel" id="filters-panel">
+      <summary>Фильтры и сортировка</summary>
+      <form class="wrestlers-page__filters" role="search" aria-label="Фильтры каталога">
+        <div class="form-field">
+          <label for="wrestler-search">Поиск по имени</label>
+          <input id="wrestler-search" name="q" type="search" placeholder="Например, Roman" autocomplete="off">
+        </div>
+        <div class="form-field">
+          <label for="promotion-filter">Промоушен</label>
+          <select id="promotion-filter" name="promotion"><option value="">Все промоушены</option></select>
+        </div>
+        <div class="form-field">
+          <label for="brand-filter">Бренд</label>
+          <select id="brand-filter" name="brand"><option value="">Все бренды</option></select>
+        </div>
+        <div class="form-field">
+          <label for="status-filter">Статус</label>
+          <select id="status-filter" name="status">
+            <option value="">Любой статус</option>
+            <option value="active">Активен</option>
+            <option value="part-time">Выступает время от времени</option>
+            <option value="inactive">Не выступает</option>
+            <option value="retired">Завершил карьеру</option>
+            <option value="unknown">Нет данных</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="wrestler-sort">Сортировка</label>
+          <select id="wrestler-sort" name="sort">
+            <option value="name" selected>По имени</option>
+            <option value="brand">По бренду</option>
+            <option value="status">По статусу</option>
+            <option value="titles">По числу текущих титулов</option>
+          </select>
+        </div>
+        <div class="form-field form-field--checkbox">
+          <input id="favorites-only" name="favorites" type="checkbox">
+          <label for="favorites-only">Только избранные</label>
+        </div>
+        <button type="reset" class="button button--ghost">Сбросить фильтры</button>
+      </form>
+    </details>
+    <div id="active-filters" class="active-filters" aria-label="Активные фильтры"></div>
     <div class="catalog-toolbar">
       <p id="wrestler-results-count" aria-live="polite"></p>
       <div class="view-toggle" role="group" aria-label="Вид каталога">
@@ -87,15 +101,18 @@
         <button id="view-list" type="button" aria-pressed="false">Список</button>
       </div>
     </div>
-    <ul id="wrestler-list" class="wrestler-list" aria-label="Результаты поиска">
-      <li>Каталог рестлеров появится здесь.</li>
-    </ul>
-    <button id="wrestler-show-more" class="show-more" type="button" hidden>Показать ещё</button>
+    <h2 class="visually-hidden">Список рестлеров</h2>
+    <ul id="wrestler-list" class="wrestler-list" data-skeleton="6"></ul>
+    <button id="wrestler-show-more" class="show-more button button--ghost" type="button" hidden>Показать ещё</button>
+    <section class="section" aria-labelledby="recent-heading">
+      <div class="section__head"><h2 id="recent-heading">Недавно просмотренные</h2></div>
+      <ul id="recent-wrestlers" class="wrestler-list" data-skeleton="1"></ul>
+    </section>
   </main>
   <footer class="site-footer">
     <p>Wrestling Hub — неофициальный фан-сайт, не связанный с WWE.</p>
-    <p class="site-footer__note">Составы, титулы и результаты публикуются только после проверки официальных источников.</p>
+    <p class="site-footer__note">Составы, титулы, новости и результаты публикуются только после проверки официальных источников.</p>
   </footer>
-  <script type="module" src="js/main.js?v=2"></script>
+  <script type="module" src="js/main.js?v=3"></script>
 </body>
 </html>

@@ -1,0 +1,263 @@
+import {
+  createElement, promotionLabel, statusNames, categoryNames, formatDate, brandKey, initials, todayIso
+} from "./utils.js";
+import { createFavoriteButton } from "./favorites.js";
+
+export function findWrestler(data, wrestlerId) {
+  return data.index.wrestlersById.get(wrestlerId);
+}
+
+export function emptyState(title, text, action) {
+  const item = createElement("li", undefined, "empty-state");
+  item.append(createElement("strong", title, "empty-state__title"));
+  if (text) item.append(createElement("span", text, "empty-state__text"));
+  if (action) {
+    const link = createElement("a", action.label, "button button--ghost");
+    link.href = action.href;
+    item.append(link);
+  }
+  return item;
+}
+
+// empty — строка или { title, text, action }.
+export function replaceList(list, items, renderItem, empty) {
+  if (!list) return;
+  list.replaceChildren();
+  list.removeAttribute("aria-busy");
+  if (items.length === 0) {
+    const config = typeof empty === "string" ? { title: empty } : empty;
+    list.append(emptyState(config.title, config.text, config.action));
+    return;
+  }
+  items.forEach((item) => list.append(renderItem(item)));
+}
+
+export function createBadge(text, modifier = "") {
+  const badge = createElement("span", text, `badge${modifier ? ` badge--${modifier}` : ""}`);
+  if (modifier === "brand") badge.dataset.brand = brandKey(text);
+  return badge;
+}
+
+export function createAvatar(name, className = "avatar") {
+  const avatar = createElement("span", initials(name), className);
+  avatar.setAttribute("aria-hidden", "true");
+  return avatar;
+}
+
+export function createWrestlerLink(wrestler) {
+  const link = createElement("a", wrestler.name);
+  link.href = `wrestler.html?id=${encodeURIComponent(wrestler.id)}`;
+  return link;
+}
+
+export function createSourceLink(record, label = "Официальный источник") {
+  if (!record?.sourceUrl) return null;
+  const link = createElement("a", label, "source-link");
+  link.href = record.sourceUrl;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  return link;
+}
+
+export function wrestlerBadges(wrestler, { withStatus = false } = {}) {
+  const row = createElement("p", undefined, "badge-row");
+  (wrestler.brands ?? []).forEach((brand) => {
+    row.append(createBadge(brand, "brand"));
+  });
+  row.append(createBadge(promotionLabel(wrestler.promotion)));
+  if (withStatus || (wrestler.status && wrestler.status !== "unknown")) {
+    row.append(createBadge(statusNames[wrestler.status] ?? statusNames.unknown, wrestler.status === "active" ? "ok" : "muted"));
+  }
+  return row;
+}
+
+export function createWrestlerCard(wrestler, data) {
+  const item = createElement("li", undefined, "wrestler-card");
+  item.dataset.brand = brandKey(wrestler.brands?.[0]);
+  item.append(createAvatar(wrestler.name, "wrestler-card__avatar"));
+
+  const body = createElement("div", undefined, "wrestler-card__body");
+  const heading = createElement("h3", undefined, "wrestler-card__name");
+  heading.append(createWrestlerLink(wrestler));
+  body.append(heading, wrestlerBadges(wrestler));
+
+  const titles = data.index.activeTitlesByWrestler.get(wrestler.id) ?? [];
+  if (titles.length) {
+    const names = titles.slice(0, 2).map(({ championship }) => championship.name).join(" · ");
+    const more = titles.length > 2 ? ` · ещё ${titles.length - 2}` : "";
+    body.append(createElement("p", `Чемпион: ${names}${more}`, "wrestler-card__titles"));
+  }
+  item.append(body, createFavoriteButton(wrestler));
+  return item;
+}
+
+function holdersOf(championship, data) {
+  const reign = championship.reigns.find((entry) => entry.endedAt == null);
+  const holders = reign?.championIds.map((id) => findWrestler(data, id)).filter(Boolean) ?? [];
+  return { reign, holders };
+}
+
+export function createChampionshipCard(championship, data) {
+  const item = createElement("li", undefined, "championship-card");
+  item.id = `title-${championship.id}`;
+  item.dataset.category = championship.category ?? "";
+
+  const meta = createElement("p", undefined, "badge-row");
+  if (championship.category) meta.append(createBadge(categoryNames[championship.category] ?? championship.category, "accent"));
+  meta.append(createBadge(championship.brand ?? promotionLabel(championship.promotion)));
+  item.append(meta, createElement("h3", championship.name, "championship-card__name"));
+
+  const { reign, holders } = holdersOf(championship, data);
+  if (holders.length) {
+    const list = createElement("ul", undefined, "holder-list");
+    holders.forEach((wrestler) => {
+      const holder = createElement("li", undefined, "holder");
+      holder.append(createAvatar(wrestler.name, "avatar avatar--small"), createWrestlerLink(wrestler));
+      list.append(holder);
+    });
+    item.append(createElement("p", holders.length > 1 ? "Чемпионы" : "Чемпион", "label"), list);
+  } else {
+    item.append(createElement("p", "Чемпион не указан", "muted"));
+  }
+  item.append(createElement("p", `Чемпион с: ${formatDate(reign?.startedAt)}`, "championship-card__since"));
+  const sourceLink = createSourceLink(championship);
+  if (sourceLink) item.append(sourceLink);
+  return item;
+}
+
+// Событие со статусом upcoming, дата которого уже прошла, — данные устарели: не выдаём его за будущее.
+export function eventPhase(event) {
+  if (event.status === "upcoming") {
+    return event.startsAt && event.startsAt.slice(0, 10) < todayIso() ? "stale" : "upcoming";
+  }
+  return "completed";
+}
+
+// "10 – 11 апреля 2027 г." для многодневных событий (поле endsAt), иначе обычная дата.
+export function eventDateLabel(event) {
+  const start = event.startsAt ? new Date(`${event.startsAt.slice(0, 10)}T12:00:00`) : null;
+  const end = event.endsAt ? new Date(`${event.endsAt.slice(0, 10)}T12:00:00`) : null;
+  if (!start || Number.isNaN(start.getTime())) return "Нет данных";
+  const formatter = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+  return end && !Number.isNaN(end.getTime()) && event.endsAt !== event.startsAt ? formatter.formatRange(start, end) : formatter.format(start);
+}
+
+const phaseLabels = { upcoming: "Предстоит", completed: "Завершено", stale: "Дата прошла — результаты не добавлены" };
+
+export function createEventCard(event) {
+  const item = createElement("li", undefined, "event-card");
+  item.id = `event-${event.id}`;
+  const phase = eventPhase(event);
+
+  const date = createElement("div", undefined, "event-card__date");
+  const parsed = event.startsAt ? new Date(`${event.startsAt.slice(0, 10)}T12:00:00`) : null;
+  if (parsed && !Number.isNaN(parsed.getTime())) {
+    date.append(
+      createElement("strong", String(parsed.getDate())),
+      createElement("span", new Intl.DateTimeFormat("ru-RU", { month: "short" }).format(parsed).replace(".", ""))
+    );
+  } else {
+    date.append(createElement("strong", "—"));
+  }
+
+  const body = createElement("div", undefined, "event-card__body");
+  const heading = createElement("h3", undefined, "event-card__name");
+  const link = createElement("a", event.name);
+  link.href = `event.html?id=${encodeURIComponent(event.id)}`;
+  heading.append(link);
+  const place = event.venue?.city ? `${event.venue.city}${event.venue.country ? `, ${event.venue.country}` : ""}` : "Место: нет данных";
+  const badges = createElement("p", undefined, "badge-row");
+  badges.append(createBadge(promotionLabel(event.promotion)));
+  if (event.brand) badges.append(createBadge(event.brand, "brand"));
+  badges.append(createBadge(phaseLabels[phase], phase === "upcoming" ? "ok" : "muted"));
+  body.append(heading, createElement("p", `${eventDateLabel(event)} · ${place}`, "muted"), badges);
+  const sourceLink = createSourceLink(event);
+  if (sourceLink) body.append(sourceLink);
+
+  item.append(date, body);
+  return item;
+}
+
+export function createFactionCard(faction, data) {
+  const item = createElement("li", undefined, "faction-card");
+  item.id = `faction-${faction.id}`;
+  const badges = createElement("p", undefined, "badge-row");
+  badges.append(createBadge(promotionLabel(faction.promotion)));
+  item.append(badges, createElement("h3", faction.name, "faction-card__name"));
+
+  const current = faction.memberships.filter((membership) => membership.leftAt == null);
+  const former = faction.memberships.filter((membership) => membership.leftAt != null);
+  const renderMembers = (memberships, showLeft) => {
+    const list = createElement("ul", undefined, "member-list");
+    memberships.forEach((membership) => {
+      const wrestler = findWrestler(data, membership.wrestlerId);
+      if (!wrestler) return;
+      const member = createElement("li", undefined, "member");
+      member.append(createAvatar(wrestler.name, "avatar avatar--small"), createWrestlerLink(wrestler));
+      const role = membership.role ? ` · ${membership.role}` : "";
+      const left = showLeft ? ` · покинул ${formatDate(membership.leftAt)}` : "";
+      member.append(createElement("span", `${role}${left}`, "muted"));
+      list.append(member);
+    });
+    return list;
+  };
+
+  item.append(createElement("p", "Текущий состав", "label"));
+  item.append(current.length ? renderMembers(current, false) : createElement("p", "Состав: нет данных", "muted"));
+  if (former.length) {
+    const details = createElement("details", undefined, "faction-card__former");
+    details.append(createElement("summary", `Бывшие участники (${former.length})`), renderMembers(former, true));
+    item.append(details);
+  }
+  const sourceLink = createSourceLink(faction);
+  if (sourceLink) item.append(sourceLink);
+  return item;
+}
+
+export function createVideoCard(video) {
+  const item = createElement("li", undefined, "video-card");
+  const thumb = createElement("span", "▶", "video-card__thumb");
+  thumb.setAttribute("aria-hidden", "true");
+  const badges = createElement("p", undefined, "badge-row");
+  badges.append(createBadge(promotionLabel(video.promotion)));
+  const link = createElement("a", "Открыть на YouTube", "button button--ghost");
+  link.href = video.url ?? video.channelUrl;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  item.append(
+    thumb, badges, createElement("h3", video.title, "video-card__title"),
+    createElement("p", `Официальный канал: ${video.channelName ?? "нет данных"}`, "muted"), link
+  );
+  return item;
+}
+
+export function createNewsCard(news, data) {
+  const item = createElement("li", undefined, "news-card");
+  const meta = createElement("p", undefined, "badge-row");
+  if (news.promotion) meta.append(createBadge(promotionLabel(news.promotion)));
+  (news.tags ?? []).forEach((tag) => meta.append(createBadge(tag, "muted")));
+  const time = createElement("time", formatDate(news.publishedAt), "news-card__date");
+  time.dateTime = news.publishedAt.slice(0, 10);
+
+  const heading = createElement("h3", undefined, "news-card__title");
+  const link = createElement("a", news.title);
+  link.href = news.sourceUrl;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  heading.append(link);
+  item.append(time, meta, heading);
+  if (news.summary) item.append(createElement("p", news.summary, "news-card__summary"));
+
+  const related = (news.wrestlerIds ?? []).map((id) => findWrestler(data, id)).filter(Boolean);
+  if (related.length) {
+    const row = createElement("p", "Упомянуты: ", "news-card__related");
+    related.forEach((wrestler, index) => {
+      if (index) row.append(document.createTextNode(", "));
+      row.append(createWrestlerLink(wrestler));
+    });
+    item.append(row);
+  }
+  const source = createSourceLink(news, `Читать на ${news.sourceName ?? "сайте источника"}`);
+  if (source) item.append(source);
+  return item;
+}
