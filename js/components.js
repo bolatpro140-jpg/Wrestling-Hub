@@ -71,15 +71,27 @@ export function wrestlerBadges(wrestler, { withStatus = false } = {}) {
   return row;
 }
 
-export function createWrestlerCard(wrestler, data) {
+// Фото публикуются только при наличии лицензии: запись задаёт image (HTTPS) и imageCredit.
+export function createPhoto(wrestler, className) {
+  if (typeof wrestler.image !== "string" || !wrestler.image.startsWith("https://")) return createAvatar(wrestler.name, className);
+  const photo = createElement("img", undefined, `${className} photo`);
+  photo.src = wrestler.image;
+  photo.alt = wrestler.name;
+  photo.loading = "lazy";
+  if (wrestler.imageCredit) photo.title = wrestler.imageCredit;
+  photo.addEventListener("error", () => photo.replaceWith(createAvatar(wrestler.name, className)), { once: true });
+  return photo;
+}
+
+export function createWrestlerCard(wrestler, data, { showStatus = false } = {}) {
   const item = createElement("li", undefined, "wrestler-card");
   item.dataset.brand = brandKey(wrestler.brands?.[0]);
-  item.append(createAvatar(wrestler.name, "wrestler-card__avatar"));
+  item.append(createPhoto(wrestler, "wrestler-card__avatar"));
 
   const body = createElement("div", undefined, "wrestler-card__body");
   const heading = createElement("h3", undefined, "wrestler-card__name");
   heading.append(createWrestlerLink(wrestler));
-  body.append(heading, wrestlerBadges(wrestler));
+  body.append(heading, wrestlerBadges(wrestler, { withStatus: showStatus }));
 
   const titles = data.index.activeTitlesByWrestler.get(wrestler.id) ?? [];
   if (titles.length) {
@@ -120,6 +132,7 @@ export function createChampionshipCard(championship, data) {
     item.append(createElement("p", "Чемпион не указан", "muted"));
   }
   item.append(createElement("p", `Чемпион с: ${formatDate(reign?.startedAt)}`, "championship-card__since"));
+  item.append(createElement("p", `Информация подтверждена: ${formatDate(reign?.verifiedAt ?? championship.verifiedAt)}`, "championship-card__verified"));
   const sourceLink = createSourceLink(championship);
   if (sourceLink) item.append(sourceLink);
   return item;
@@ -233,6 +246,20 @@ export function createVideoCard(video) {
 
 export function createNewsCard(news, data) {
   const item = createElement("li", undefined, "news-card");
+  const media = createElement("div", undefined, "news-card__media");
+  if (typeof news.image === "string" && news.image.startsWith("https://")) {
+    const image = createElement("img");
+    image.src = news.image;
+    image.alt = news.imageAlt ?? "";
+    image.loading = "lazy";
+    if (news.imageCredit) image.title = news.imageCredit;
+    image.addEventListener("error", () => image.remove(), { once: true });
+    media.append(image);
+  }
+  const mark = createElement("span", news.promotion ? promotionLabel(news.promotion) : initials(news.sourceName ?? news.title), "news-card__mark");
+  mark.setAttribute("aria-hidden", "true");
+  media.prepend(mark);
+  item.append(media);
   const meta = createElement("p", undefined, "badge-row");
   if (news.promotion) meta.append(createBadge(promotionLabel(news.promotion)));
   (news.tags ?? []).forEach((tag) => meta.append(createBadge(tag, "muted")));
@@ -257,7 +284,8 @@ export function createNewsCard(news, data) {
     });
     item.append(row);
   }
-  const source = createSourceLink(news, `Читать на ${news.sourceName ?? "сайте источника"}`);
+  item.append(createElement("p", `Источник: ${news.sourceName ?? "нет данных"}`, "news-card__source"));
+  const source = createSourceLink(news, "Читать первоисточник");
   if (source) item.append(source);
   return item;
 }

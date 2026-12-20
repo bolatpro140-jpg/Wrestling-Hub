@@ -54,27 +54,31 @@
       <h1 id="hero-title">Wrestling Hub</h1>
       <p class="hero__lead">Рестлеры, чемпионы, события и новости профессионального рестлинга. Только проверенные данные со ссылкой на источник.</p>
       <div class="hero__actions">
-        <a class="button" href="wrestlers.html">Каталог рестлеров</a>
-        <a class="button button--ghost" href="championships.html">Текущие чемпионы</a>
-        <a class="button button--ghost" href="compare.html">Сравнить рестлеров</a>
+        <a class="button" href="wrestlers.html">Browse Wrestlers</a>
+        <a class="button button--ghost" href="events.html">Explore Events</a>
       </div>
     </section>
     <dl id="home-stats" class="stats" aria-label="Состояние базы данных"></dl>
+    <section class="section" aria-labelledby="wrestlers-heading">
+      <div class="section__head"><h2 id="wrestlers-heading">Популярные рестлеры</h2><a class="section__more" href="wrestlers.html">Весь каталог</a></div>
+      <p id="popular-note" class="muted section__note"></p>
+      <ul id="home-wrestlers" class="wrestler-list" data-skeleton="3"></ul>
+    </section>
     <section class="section" aria-labelledby="champions-heading">
       <div class="section__head"><h2 id="champions-heading">Текущие чемпионы</h2><a class="section__more" href="championships.html">Все титулы</a></div>
       <ul id="current-champions" class="championship-list" data-skeleton="3"></ul>
     </section>
-    <section class="section" aria-labelledby="wrestlers-heading">
-      <div class="section__head"><h2 id="wrestlers-heading">Рестлеры</h2><a class="section__more" href="wrestlers.html">Весь каталог</a></div>
-      <ul id="home-wrestlers" class="wrestler-list" data-skeleton="4"></ul>
-    </section>
     <section class="section" aria-labelledby="events-heading">
-      <div class="section__head"><h2 id="events-heading">Ближайшие события</h2><a class="section__more" href="events.html">Все события</a></div>
+      <div class="section__head"><h2 id="events-heading">Предстоящие события</h2><a class="section__more" href="events.html">Все события</a></div>
       <ul id="upcoming-events" class="event-list" data-skeleton="3"></ul>
     </section>
     <section class="section" aria-labelledby="news-heading">
-      <div class="section__head"><h2 id="news-heading">Новости</h2><a class="section__more" href="news.html">Все новости</a></div>
+      <div class="section__head"><h2 id="news-heading">Последние новости</h2><a class="section__more" href="news.html">Все новости</a></div>
       <ul id="home-news" class="news-list" data-skeleton="3"></ul>
+    </section>
+    <section class="section" aria-labelledby="categories-heading">
+      <div class="section__head"><h2 id="categories-heading">Разделы сайта</h2></div>
+      <ul id="home-categories" class="category-grid" data-skeleton="5"></ul>
     </section>
     <div class="home-columns">
     <section class="section" aria-labelledby="favorites-heading">

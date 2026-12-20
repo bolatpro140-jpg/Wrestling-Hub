@@ -558,3 +558,27 @@ main > p { color: var(--color-muted); }
 .news-toolbar { display: grid; gap: 12px; margin: 20px 0 14px; }
 @media (min-width: 768px) { .news-toolbar { grid-template-columns: 2fr 1fr; } }
 noscript .state-card { margin-bottom: 16px; }
+
+/* ---------- главная: фото, новости с изображением, категории ---------- */
+.section__note { margin: -8px 0 16px; font-size: 0.9rem; }
+.photo { object-fit: cover; }
+.championship-card__verified { margin: 2px 0 0; color: var(--color-muted); font-size: 0.85rem; }
+
+.news-card { display: flex; flex-direction: column; }
+.news-card__media {
+  position: relative; display: grid; aspect-ratio: 21 / 9; margin: -16px -16px 14px; overflow: hidden; place-items: center;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: linear-gradient(135deg, var(--color-surface-2), var(--color-page));
+  border-bottom: 3px solid var(--color-accent);
+}
+.news-card__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.news-card__mark { color: var(--color-orange); font-family: var(--font-heading); font-size: 2.4rem; font-weight: 700; letter-spacing: 0.06em; opacity: 0.7; }
+.news-card__source { margin: 8px 0 0; color: var(--color-muted); font-size: 0.85rem; font-weight: 700; }
+
+.category-grid { display: grid; margin: 0; padding: 0; gap: 14px; list-style: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+.category-card { position: relative; padding: 18px; border: 1px solid var(--color-border); border-top: 3px solid var(--color-accent); border-radius: var(--radius-card); background: var(--color-surface); transition: transform 0.18s, border-color 0.18s; }
+.category-card:hover { transform: translateY(-3px); border-color: var(--color-orange); }
+.category-card h3 { margin-bottom: 4px; font-size: 1.5rem; }
+.category-card a { color: var(--color-text); text-decoration: none; }
+.category-card a::after { position: absolute; inset: 0; content: ""; }
+.category-card p { margin: 0 0 10px; }

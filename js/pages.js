@@ -125,10 +125,15 @@ function renderHome(data) {
   const activeTitles = data.championships.filter((championship) => championship.status === "active");
   replaceList($("current-champions"), activeTitles.slice(0, 6), (championship) => createChampionshipCard(championship, data), "Текущих чемпионов пока нет");
 
-  const byTitles = [...data.wrestlers].sort((first, second) =>
-    (data.index.activeTitlesByWrestler.get(second.id)?.length ?? 0) - (data.index.activeTitlesByWrestler.get(first.id)?.length ?? 0)
-    || first.name.localeCompare(second.name, "ru"));
-  replaceList($("home-wrestlers"), byTitles.slice(0, 8), (wrestler) => createWrestlerCard(wrestler, data), "Каталог пока пуст");
+  // «Популярность» в данных не измеряется: приоритет у записей с редакционным флагом featured,
+  // иначе показываем рестлеров с действующими титулами. Критерий указан в подзаголовке блока.
+  const titleCount = (wrestler) => data.index.activeTitlesByWrestler.get(wrestler.id)?.length ?? 0;
+  const featured = data.wrestlers.filter((wrestler) => wrestler.featured);
+  const popular = (featured.length ? featured : [...data.wrestlers].sort((first, second) =>
+    titleCount(second) - titleCount(first) || first.name.localeCompare(second.name, "ru"))).slice(0, 6);
+  const note = $("popular-note");
+  if (note) note.textContent = featured.length ? "Выбор редакции." : "Подборка: рестлеры с действующими титулами.";
+  replaceList($("home-wrestlers"), popular, (wrestler) => createWrestlerCard(wrestler, data, { showStatus: true }), "Каталог пока пуст");
 
   const upcoming = data.events.filter((event) => eventPhase(event) === "upcoming")
     .sort((first, second) => first.startsAt.localeCompare(second.startsAt)).slice(0, 3);
@@ -142,8 +147,30 @@ function renderHome(data) {
     title: "Новостей пока нет", text: "Публикуются только записи со ссылкой на источник."
   });
   replaceList($("recent-videos"), data.videos.slice(0, 3), createVideoCard, "Официальные видеоленты пока не добавлены");
+  renderCategories(data);
   renderFavorites(data);
   renderRecentlyViewed(data);
+}
+
+function renderCategories(data) {
+  const list = $("home-categories");
+  if (!list) return;
+  const categories = [
+    ["wrestlers.html", "Рестлеры", "Каталог, профили и сравнение", data.wrestlers.length],
+    ["championships.html", "Чемпионаты", "Титулы и действующие чемпионы", data.championships.length],
+    ["factions.html", "Группировки", "Составы текущих и бывших групп", data.factions.length],
+    ["events.html", "События", "Расписание и результаты", data.events.length],
+    ["news.html", "Новости", "Сводки со ссылкой на источник", data.news.length]
+  ];
+  list.replaceChildren(...categories.map(([href, title, text, count]) => {
+    const item = createElement("li", undefined, "category-card");
+    const heading = createElement("h3");
+    const link = createElement("a", title);
+    link.href = href;
+    heading.append(link);
+    item.append(heading, createElement("p", text, "muted"), createBadge(count ? `Записей: ${count}` : "Скоро", count ? "ok" : "muted"));
+    return item;
+  }));
 }
 
 /* ---------- каталог рестлеров ---------- */
