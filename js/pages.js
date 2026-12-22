@@ -133,7 +133,7 @@ function renderHome(data) {
     titleCount(second) - titleCount(first) || first.name.localeCompare(second.name, "ru"))).slice(0, 6);
   const note = $("popular-note");
   if (note) note.textContent = featured.length ? "Выбор редакции." : "Подборка: рестлеры с действующими титулами.";
-  replaceList($("home-wrestlers"), popular, (wrestler) => createWrestlerCard(wrestler, data, { showStatus: true }), "Каталог пока пуст");
+  replaceList($("home-wrestlers"), popular, (wrestler) => createWrestlerCard(wrestler, data, { detailed: true }), "Каталог пока пуст");
 
   const upcoming = data.events.filter((event) => eventPhase(event) === "upcoming")
     .sort((first, second) => first.startsAt.localeCompare(second.startsAt)).slice(0, 3);
@@ -194,12 +194,12 @@ function renderWrestlerCatalog(data) {
   const pageSize = 12;
   let visibleCount = pageSize;
   const statusOrder = Object.keys(statusNames);
-  const titleCount = (id) => data.index.activeTitlesByWrestler.get(id)?.length ?? 0;
+  const reignCount = (id) => data.index.reignCountByWrestler.get(id) ?? 0;
   const byName = (first, second) => first.name.localeCompare(second.name, "ru");
   const sorters = {
     name: byName,
     brand: (first, second) => (first.brands?.[0] ?? "").localeCompare(second.brands?.[0] ?? "", "ru") || byName(first, second),
-    titles: (first, second) => titleCount(second.id) - titleCount(first.id) || byName(first, second),
+    titles: (first, second) => reignCount(second.id) - reignCount(first.id) || byName(first, second),
     status: (first, second) => statusOrder.indexOf(first.status) - statusOrder.indexOf(second.status) || byName(first, second)
   };
 
@@ -247,7 +247,7 @@ function renderWrestlerCatalog(data) {
   function renderResults() {
     const query = search.value.trim().toLocaleLowerCase("ru");
     const filtered = data.wrestlers
-      .filter((wrestler) => wrestler.name.toLocaleLowerCase("ru").includes(query))
+      .filter((wrestler) => `${wrestler.name} ${wrestler.realName ?? ""}`.toLocaleLowerCase("ru").includes(query))
       .filter((wrestler) => !promotionFilter.value || wrestler.promotion === promotionFilter.value)
       .filter((wrestler) => !brandFilter.value || (wrestler.brands ?? []).includes(brandFilter.value))
       .filter((wrestler) => !statusFilter.value || wrestler.status === statusFilter.value)
@@ -256,9 +256,10 @@ function renderWrestlerCatalog(data) {
     const visible = filtered.slice(0, visibleCount);
 
     const noFavorites = favoritesOnly.checked && listFavoriteIds().length === 0;
-    replaceList(list, visible, (wrestler) => createWrestlerCard(wrestler, data), noFavorites
-      ? { title: "В избранном пока пусто", text: "Добавьте рестлера кнопкой ♡ на карточке." }
-      : { title: "Ничего не найдено", text: "Измените запрос или сбросьте фильтры." });
+    const clearAction = { label: "Очистить фильтры", onClick: () => form.reset() };
+    replaceList(list, visible, (wrestler) => createWrestlerCard(wrestler, data, { detailed: true }), noFavorites
+      ? { title: "В избранном пока пусто", text: "Добавьте рестлера кнопкой ♡ на карточке.", action: clearAction }
+      : { title: "По вашему запросу рестлеры не найдены", text: "Измените запрос или уберите часть фильтров: они работают вместе.", action: clearAction });
     resultCount.textContent = `Показано: ${visible.length} из ${filtered.length}`;
     showMoreButton.hidden = filtered.length <= visible.length;
 

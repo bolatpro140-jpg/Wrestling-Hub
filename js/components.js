@@ -12,9 +12,14 @@ export function emptyState(title, text, action) {
   item.append(createElement("strong", title, "empty-state__title"));
   if (text) item.append(createElement("span", text, "empty-state__text"));
   if (action) {
-    const link = createElement("a", action.label, "button button--ghost");
-    link.href = action.href;
-    item.append(link);
+    const control = action.onClick ? createElement("button", action.label, "button button--ghost") : createElement("a", action.label, "button button--ghost");
+    if (action.onClick) {
+      control.type = "button";
+      control.addEventListener("click", action.onClick);
+    } else {
+      control.href = action.href;
+    }
+    item.append(control);
   }
   return item;
 }
@@ -83,7 +88,8 @@ export function createPhoto(wrestler, className) {
   return photo;
 }
 
-export function createWrestlerCard(wrestler, data, { showStatus = false } = {}) {
+// detailed: статус всегда виден (в т.ч. «нет данных»), бренд-заглушка и кнопка «Открыть профиль».
+export function createWrestlerCard(wrestler, data, { detailed = false } = {}) {
   const item = createElement("li", undefined, "wrestler-card");
   item.dataset.brand = brandKey(wrestler.brands?.[0]);
   item.append(createPhoto(wrestler, "wrestler-card__avatar"));
@@ -91,13 +97,24 @@ export function createWrestlerCard(wrestler, data, { showStatus = false } = {}) 
   const body = createElement("div", undefined, "wrestler-card__body");
   const heading = createElement("h3", undefined, "wrestler-card__name");
   heading.append(createWrestlerLink(wrestler));
-  body.append(heading, wrestlerBadges(wrestler, { withStatus: showStatus }));
+  body.append(heading);
+  // Настоящее имя показывается только если оно есть в записи (т.е. подтверждено её источником).
+  if (wrestler.realName) body.append(createElement("p", `Настоящее имя: ${wrestler.realName}`, "wrestler-card__real"));
+  const badges = wrestlerBadges(wrestler, { withStatus: detailed });
+  if (detailed && !wrestler.brands?.length) badges.prepend(createBadge("Бренд: нет данных", "muted"));
+  body.append(badges);
 
   const titles = data.index.activeTitlesByWrestler.get(wrestler.id) ?? [];
   if (titles.length) {
     const names = titles.slice(0, 2).map(({ championship }) => championship.name).join(" · ");
     const more = titles.length > 2 ? ` · ещё ${titles.length - 2}` : "";
     body.append(createElement("p", `Чемпион: ${names}${more}`, "wrestler-card__titles"));
+  }
+  if (detailed) {
+    const open = createElement("a", "Открыть профиль", "button button--ghost wrestler-card__open");
+    open.href = `wrestler.html?id=${encodeURIComponent(wrestler.id)}`;
+    open.setAttribute("aria-label", `Открыть профиль: ${wrestler.name}`);
+    body.append(open);
   }
   item.append(body, createFavoriteButton(wrestler));
   return item;

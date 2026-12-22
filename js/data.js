@@ -119,6 +119,10 @@ function validateRecords(data) {
 export function buildIndex(data) {
   const wrestlersById = new Map(data.wrestlers.map((wrestler) => [wrestler.id, wrestler]));
   const activeTitlesByWrestler = new Map();
+  // Все титульные периоды в базе (действующие и завершённые) — основа сортировки по числу чемпионств.
+  const reignCountByWrestler = new Map();
+  data.championships.forEach((championship) => championship.reigns.forEach((reign) =>
+    reign.championIds.forEach((id) => reignCountByWrestler.set(id, (reignCountByWrestler.get(id) ?? 0) + 1))));
 
   data.championships.forEach((championship) => {
     if (championship.status !== "active") return;
@@ -129,7 +133,7 @@ export function buildIndex(data) {
     });
   });
 
-  return { wrestlersById, activeTitlesByWrestler };
+  return { wrestlersById, activeTitlesByWrestler, reignCountByWrestler };
 }
 
 export async function loadSiteData() {

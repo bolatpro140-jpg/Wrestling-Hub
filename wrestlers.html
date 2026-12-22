@@ -50,7 +50,7 @@
   <main id="main-content" class="wrestlers-page">
     <noscript><p class="state-card">Для работы сайта нужен включённый JavaScript.</p></noscript>
     <h1>Рестлеры</h1>
-    <p class="page-lead">Ищите по имени, фильтруйте по бренду и статусу, сохраняйте любимых рестлеров в избранное.</p>
+    <p class="page-lead">Ищите по имени рестлера, фильтруйте по бренду и статусу, сохраняйте любимых рестлеров в избранное.</p>
     <details class="filters-panel" id="filters-panel">
       <summary>Фильтры и сортировка</summary>
       <form class="wrestlers-page__filters" role="search" aria-label="Фильтры каталога">
@@ -83,14 +83,14 @@
             <option value="name" selected>По имени</option>
             <option value="brand">По бренду</option>
             <option value="status">По статусу</option>
-            <option value="titles">По числу текущих титулов</option>
+            <option value="titles">По числу чемпионств (в базе)</option>
           </select>
         </div>
         <div class="form-field form-field--checkbox">
           <input id="favorites-only" name="favorites" type="checkbox">
           <label for="favorites-only">Только избранные</label>
         </div>
-        <button type="reset" class="button button--ghost">Сбросить фильтры</button>
+        <button type="reset" class="button button--ghost">Очистить фильтры</button>
       </form>
     </details>
     <div id="active-filters" class="active-filters" aria-label="Активные фильтры"></div>

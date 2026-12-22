@@ -582,3 +582,8 @@ noscript .state-card { margin-bottom: 16px; }
 .category-card a { color: var(--color-text); text-decoration: none; }
 .category-card a::after { position: absolute; inset: 0; content: ""; }
 .category-card p { margin: 0 0 10px; }
+
+/* ---------- каталог: расширенная карточка ---------- */
+.wrestler-card__real { margin: -2px 0 6px; color: var(--color-muted); font-size: 0.85rem; }
+.wrestler-card__open { position: relative; z-index: 2; min-height: 40px; margin-top: 10px; padding: 4px 14px; font-size: 0.9rem; }
+.photo.wrestler-card__avatar { border-radius: 50%; }
