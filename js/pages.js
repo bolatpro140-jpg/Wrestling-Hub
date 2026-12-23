@@ -4,7 +4,7 @@ import {
 } from "./utils.js";
 import {
   findWrestler, replaceList, createBadge, createAvatar, createWrestlerLink, createSourceLink, wrestlerBadges,
-  createWrestlerCard, createChampionshipCard, createEventCard, createFactionCard, createVideoCard, createNewsCard,
+  createWrestlerCard, createPhoto, createChampionshipCard, createEventCard, createFactionCard, createVideoCard, createNewsCard,
   eventPhase, eventDateLabel
 } from "./components.js";
 import { createFavoriteButton, isFavorite, listFavoriteIds } from "./favorites.js";
@@ -337,13 +337,33 @@ function renderWrestlerProfile(data) {
   setMeta(wrestler.name, `Профиль рестлера ${wrestler.name}: бренд, достижения, титулы и группировки.`);
   profile.dataset.brand = brandKey(wrestler.brands?.[0]);
 
+  const factionHistory = data.factions.flatMap((faction) => faction.memberships
+    .filter((membership) => membership.wrestlerId === wrestler.id).map((membership) => ({ faction, membership })));
+  const currentFactions = factionHistory.filter(({ membership }) => membership.leftAt == null);
+  const titles = data.index.activeTitlesByWrestler.get(wrestler.id) ?? [];
+  const titleLink = (championship) => {
+    const link = createElement("a", championship.name);
+    link.href = `championships.html#title-${encodeURIComponent(championship.id)}`;
+    return link;
+  };
+  const factionLink = (faction) => {
+    const link = createElement("a", faction.name);
+    link.href = `factions.html#faction-${encodeURIComponent(faction.id)}`;
+    return link;
+  };
+
   const hero = createElement("header", undefined, "profile-hero");
-  hero.append(createAvatar(wrestler.name, "avatar avatar--large"));
+  const figure = createElement("figure", undefined, "profile-figure");
+  const photo = createPhoto(wrestler, "avatar profile-photo");
+  const hasPhoto = photo.tagName === "IMG";
+  figure.append(photo, createElement("figcaption", hasPhoto ? wrestler.imageCredit ?? "" : "Лицензированного фото пока нет", "muted"));
   const heroBody = createElement("div", undefined, "profile-hero__body");
-  heroBody.append(createElement("h1", wrestler.name), wrestlerBadges(wrestler, { withStatus: true }));
+  heroBody.append(createElement("h1", wrestler.name));
+  if (wrestler.realName) heroBody.append(createElement("p", wrestler.realName, "profile-hero__real"));
+  heroBody.append(wrestlerBadges(wrestler, { withStatus: true }));
 
   const actions = createElement("div", undefined, "profile-hero__actions");
-  const compareLink = createElement("a", "Сравнить", "button button--ghost");
+  const compareLink = createElement("a", "Compare", "button button--ghost");
   compareLink.href = `compare.html?a=${encodeURIComponent(wrestler.id)}`;
   const share = createElement("button", "Скопировать ссылку", "button button--ghost");
   share.type = "button";
@@ -357,36 +377,56 @@ function renderWrestlerProfile(data) {
   });
   actions.append(createFavoriteButton(wrestler, "text"), compareLink, share);
   heroBody.append(actions);
-  hero.append(heroBody);
+  hero.append(figure, heroBody);
   profile.append(hero);
 
-  const titles = data.index.activeTitlesByWrestler.get(wrestler.id) ?? [];
-  if (titles.length) {
-    const strip = createElement("ul", undefined, "title-strip");
-    titles.forEach(({ championship }) => strip.append(createElement("li", championship.name)));
-    profile.append(createElement("h2", "Действующие титулы"), strip);
-  }
-
+  // Неизвестное значение всегда выводится как приглушённое «Нет данных», а не как факт.
   const facts = createElement("dl", undefined, "profile-facts");
+  const factionNodes = currentFactions.flatMap(({ faction }, index) => (index ? [", ", factionLink(faction)] : [factionLink(faction)]));
   [
+    ["Настоящее имя", wrestler.realName],
+    ["Промоушен", promotionLabel(wrestler.promotion)],
+    ["Бренд", wrestler.brands?.join(", ")],
+    ["Статус", wrestler.status && wrestler.status !== "unknown" ? statusNames[wrestler.status] : null],
+    ["Дата дебюта", wrestler.debutDate ? formatDate(wrestler.debutDate) : null],
+    ["Группировка", factionNodes.length ? factionNodes : null],
+    ["Дата рождения", wrestler.birthDate ? formatDate(wrestler.birthDate) : null],
     ["Рост", wrestler.heightImperial],
     ["Вес", wrestler.weightLbs ? `${wrestler.weightLbs} lbs` : null],
     ["Родной город", wrestler.hometown],
-    ["Фирменный приём", wrestler.signatureMove],
-    ["Дата рождения", wrestler.birthDate ? formatDate(wrestler.birthDate) : null]
+    ["Фирменный приём", wrestler.signatureMove]
   ].forEach(([label, value]) => {
     const fact = createElement("div", undefined, "profile-facts__item");
-    fact.append(createElement("dt", label), createElement("dd", value || "Нет данных", value ? "" : "muted"));
+    const description = createElement("dd", undefined, value ? "" : "muted");
+    description.append(...(Array.isArray(value) ? value : [value || "Нет данных"]));
+    fact.append(createElement("dt", label), description);
     facts.append(fact);
   });
+
+  profile.append(createElement("h2", "Краткая биография"), createElement("p", wrestler.bio || "Нет данных", wrestler.bio ? "profile-bio" : "muted"));
   profile.append(createElement("h2", "Информация"), facts);
 
+  profile.append(createElement("h2", "Чемпионства сейчас"));
+  if (titles.length) {
+    const strip = createElement("ul", undefined, "title-strip");
+    titles.forEach(({ championship }) => {
+      const item = createElement("li");
+      item.append(titleLink(championship));
+      strip.append(item);
+    });
+    profile.append(strip);
+  } else {
+    profile.append(createElement("p", "Действующих титулов в базе нет", "muted"));
+  }
+
+  profile.append(createElement("h2", "Карьерные достижения"));
   if (wrestler.careerHighlights?.length) {
     const highlights = createElement("ul", undefined, "profile-highlights");
     wrestler.careerHighlights.forEach((text) => highlights.append(createElement("li", text)));
-    profile.append(createElement("h2", "Достижения"), highlights);
+    profile.append(highlights);
+  } else {
+    profile.append(createElement("p", "Нет данных", "muted"));
   }
-  profile.append(createElement("h2", "Биография"), createElement("p", wrestler.bio || "Нет данных", "profile-bio"));
 
   const footer = createElement("p", `Проверено: ${formatDate(wrestler.verifiedAt)} · `, "profile-verified");
   const sourceLink = createSourceLink(wrestler);
@@ -413,8 +453,6 @@ function renderWrestlerProfile(data) {
     return item;
   }, "Титульных периодов в базе пока нет");
 
-  const factionHistory = data.factions.flatMap((faction) => faction.memberships
-    .filter((membership) => membership.wrestlerId === wrestler.id).map((membership) => ({ faction, membership })));
   replaceList($("wrestler-factions"), factionHistory, ({ faction, membership }) => {
     const item = createElement("li", undefined, "timeline-item");
     const link = createElement("a", faction.name);
@@ -425,6 +463,30 @@ function renderWrestlerProfile(data) {
     item.append(heading, createElement("p", `${role}${membership.leftAt ? `покинул ${formatDate(membership.leftAt)}` : "состоит сейчас"}`, "muted"));
     return item;
   }, "Группировки в базе пока не указаны");
+
+  const appearances = data.events
+    .map((event) => ({ event, matches: event.matches.filter((match) => match.participantIds.includes(wrestler.id)) }))
+    .filter((entry) => entry.matches.length)
+    .sort((first, second) => second.event.startsAt.localeCompare(first.event.startsAt))
+    .slice(0, 5);
+  replaceList($("wrestler-events"), appearances, ({ event, matches }) => {
+    const item = createElement("li", undefined, "timeline-item");
+    const link = createElement("a", event.name);
+    link.href = `event.html?id=${encodeURIComponent(event.id)}`;
+    const heading = createElement("h3");
+    heading.append(link);
+    item.append(heading, createElement("p", eventDateLabel(event), "muted"));
+    matches.forEach((match) => {
+      const opponents = match.participantIds.filter((id) => id !== wrestler.id)
+        .map((id) => findWrestler(data, id)?.name).filter(Boolean).join(", ");
+      let outcome;
+      if (event.status === "upcoming") outcome = match.confirmationStatus === "rumor" ? "слух, не подтверждено" : "матч подтверждён";
+      else if (match.winnerIds.length) outcome = match.winnerIds.includes(wrestler.id) ? "победа" : "поражение";
+      else outcome = match.result || "результат: нет данных";
+      item.append(createElement("p", `${opponents ? `против: ${opponents} · ` : ""}${outcome}`));
+    });
+    return item;
+  }, "Событий с участием этого рестлера в базе пока нет");
 
   const sameBrand = data.wrestlers.filter((other) => other.id !== wrestler.id && other.promotion === wrestler.promotion
     && wrestler.brands?.some((brand) => other.brands?.includes(brand))).slice(0, 4);

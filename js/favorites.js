@@ -8,7 +8,11 @@ export const listFavoriteIds = () => [...favoriteIds];
 
 export function updateFavoriteButton(button) {
   const active = isFavorite(button.dataset.favoriteId);
-  button.setAttribute("aria-pressed", String(active));
+  const label = button.querySelector(".favorite-toggle__label");
+  button.dataset.active = String(active);
+  // У кнопки с подписью меняется сам текст, у значка — состояние aria-pressed.
+  if (label) label.textContent = active ? "Remove from Favorites" : "Add to Favorites";
+  else button.setAttribute("aria-pressed", String(active));
   const icon = button.querySelector(".favorite-toggle__icon");
   if (icon) icon.textContent = active ? "♥" : "♡";
   button.title = active ? "Убрать из избранного" : "Добавить в избранное";
@@ -23,7 +27,7 @@ export function createFavoriteButton(wrestler, variant = "icon") {
   const icon = createElement("span", "♡", "favorite-toggle__icon");
   icon.setAttribute("aria-hidden", "true");
   button.append(icon);
-  if (variant === "text") button.append(createElement("span", "Избранное"));
+  if (variant === "text") button.append(createElement("span", "Add to Favorites", "favorite-toggle__label"));
   else button.setAttribute("aria-label", `Избранное: ${wrestler.name}`);
   updateFavoriteButton(button);
   return button;
