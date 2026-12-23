@@ -2,7 +2,8 @@ import { loadSiteData } from "./data.js";
 import { createElement, readStoredValue, writeStoredValue, showToast } from "./utils.js";
 import { initializeFavoriteControls } from "./favorites.js";
 import { initializeAccount } from "./account.js";
-import { renderPage, renderFavorites } from "./pages.js";
+import { renderPage } from "./pages/index.js";
+import { renderFavorites } from "./pages/favorites-page.js";
 
 const themeStorageKey = "wrestlingHubTheme";
 let siteData;

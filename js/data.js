@@ -1,3 +1,5 @@
+import { validateData } from "./schema.js";
+
 const dataFiles = {
   wrestlers: "data/wrestlers.json",
   championships: "data/championships.json",
@@ -40,86 +42,6 @@ async function fetchSourceStatus() {
   return sourceStatus;
 }
 
-function validateSource(record, label) {
-  if (!record || typeof record.sourceUrl !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(record.verifiedAt ?? "")) {
-    throw new Error(`${label}: добавь sourceUrl и дату verifiedAt в формате YYYY-MM-DD`);
-  }
-
-  let protocol;
-  try {
-    protocol = new URL(record.sourceUrl).protocol;
-  } catch {
-    throw new Error(`${label}: sourceUrl должен быть действительной HTTPS-ссылкой`);
-  }
-  if (protocol !== "https:") {
-    throw new Error(`${label}: источник должен использовать HTTPS`);
-  }
-}
-
-function validateRecord(name, record, label) {
-  if (!record || typeof record.id !== "string" || !record.id) {
-    throw new Error(`${label}: у записи нет id`);
-  }
-  validateSource(record, label);
-
-  if (name === "championships") {
-    record.reigns ??= [];
-    record.reigns.forEach((reign, index) => {
-      validateSource(reign, `${label}.reigns[${index}]`);
-      if (!Array.isArray(reign.championIds)) throw new Error(`${label}.reigns[${index}]: нужен массив championIds`);
-    });
-  }
-
-  if (name === "factions") {
-    record.memberships ??= [];
-  }
-
-  if (name === "events") {
-    record.matches ??= [];
-    record.venue ??= {};
-    if (!["upcoming", "completed", "cancelled"].includes(record.status)) {
-      throw new Error(`${label}: status должен быть upcoming, completed или cancelled`);
-    }
-    record.matches.forEach((match, index) => {
-      const matchLabel = `${label}.matches[${index}]`;
-      validateSource(match, matchLabel);
-      match.participantIds ??= [];
-      match.winnerIds ??= [];
-      if (record.status === "upcoming" && !["confirmed", "rumor"].includes(match.confirmationStatus)) {
-        throw new Error(`${matchLabel}: у будущего матча укажи confirmed или rumor`);
-      }
-    });
-  }
-
-  if (name === "news") {
-    const missing = ["title", "summary", "sourceName"].filter((field) => typeof record[field] !== "string" || !record[field].trim());
-    if (!/^\d{4}-\d{2}-\d{2}/.test(record.publishedAt ?? "")) missing.push("publishedAt");
-    if (missing.length) throw new Error(`${label}: у новости не заполнено: ${missing.join(", ")}`);
-  }
-}
-
-// Невалидная запись отбрасывается и попадает в warnings — один плохой элемент
-// больше не ломает весь сайт. Правило README сохранено: без источника запись не публикуется.
-function validateRecords(data) {
-  const warnings = [];
-  const clean = {};
-
-  Object.entries(data).forEach(([name, records]) => {
-    clean[name] = records.filter((record, index) => {
-      try {
-        validateRecord(name, record, `${name}[${index}]`);
-        return true;
-      } catch (error) {
-        warnings.push(error.message);
-        console.warn(error.message);
-        return false;
-      }
-    });
-  });
-
-  return { clean, warnings };
-}
-
 // Индексы считаются один раз: карточки и сортировка не ищут по массивам на каждый рендер.
 export function buildIndex(data) {
   const wrestlersById = new Map(data.wrestlers.map((wrestler) => [wrestler.id, wrestler]));
@@ -149,7 +71,8 @@ export async function loadSiteData() {
     fetchSourceStatus()
   ]);
 
-  const { clean, warnings } = validateRecords(Object.fromEntries(entries));
+  const { data: clean, errors: warnings } = validateData(Object.fromEntries(entries));
+  warnings.forEach((warning) => console.warn(warning));
   const data = { ...clean, sourceStatus, warnings };
   data.index = buildIndex(data);
   return data;

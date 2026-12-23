@@ -32,26 +32,41 @@ python -m http.server 8000
 
 ```text
 .
-├── index.html, wrestlers.html, wrestler.html, compare.html
-├── championships.html, factions.html, events.html, event.html
-├── news.html, videos.html, favorites.html
-├── data/
-│   ├── wrestlers.json, championships.json, factions.json
-│   ├── events.json, news.json, videos.json
-│   └── source-status.json
+├── *.html                  страницы (URL не менялись; добавлены news.html и favorites.html)
+├── data/*.json             единственное место хранения данных
 ├── css/style.css
 ├── js/
-│   ├── main.js         точка входа: тема, меню, загрузка данных, ошибки
-│   ├── pages.js        отрисовка страниц и их логика
-│   ├── components.js   карточки, бейджи, пустые состояния
-│   ├── data.js         загрузка JSON, валидация, индексы
-│   ├── favorites.js    избранное
-│   ├── account.js      демо-аккаунт
-│   └── utils.js        хранилище, тосты, форматирование
-└── assets/screenshots/
+│   ├── main.js             точка входа: тема, меню, загрузка данных, ошибки
+│   ├── data.js             единый загрузчик loadSiteData() и индексы
+│   ├── schema.js           обязательные поля, уникальность id, проверка связей
+│   ├── components.js       карточки, бейджи, пустые состояния
+│   ├── favorites.js, account.js, utils.js
+│   └── pages/              по модулю на страницу или функцию (index.js вызывает все)
+├── tools/validate-data.mjs проверка данных из консоли
+└── assets/
 ```
 
-URL страниц не менялись. Связи между записями хранятся через `id`; поле `promotion` задаёт промоушен. Ключи LocalStorage: `wrestlingHubFavorites`, `wrestlingHubTheme`, `wrestlingHubRecentlyViewed`, `wrestlingHubCatalogView`, `wrestlingHubUsers`, `wrestlingHubSession`.
+## Связи между данными
+
+Каждый факт хранится один раз, остальные записи ссылаются на него по `id`:
+
+| Где | Поле | Ссылается на |
+|---|---|---|
+| `championships[].reigns[]` | `championIds` | рестлеров |
+| `factions[].memberships[]` | `wrestlerId` | рестлеров |
+| `factions[]` | `eventIds` | события |
+| `events[].matches[]` | `participantIds`, `winnerIds`, `titleId` | рестлеров и титулы |
+| `news[]` | `wrestlerIds` | рестлеров |
+
+Текущие титулы, группировки и события рестлера вычисляются по этим ссылкам и в `wrestlers.json` не дублируются.
+
+## Проверка данных
+
+```powershell
+node tools/validate-data.mjs
+```
+
+Запускайте перед каждой публикацией (Node нужен только для этой проверки). Те же правила из `js/schema.js` действуют в браузере: запись без обязательных полей, с повторяющимся `id` или дублирующая другую не публикуется, а битая ссылка выводится в консоль.
 
 ## Схема данных
 
