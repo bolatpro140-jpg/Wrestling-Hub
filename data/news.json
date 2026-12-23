@@ -10,7 +10,10 @@
     "publishedAt": "2026-12-15",
     "sourceName": "corporate.wwe.com",
     "sourceUrl": "https://corporate.wwe.com/about/news/2026/12-15-2026",
-    "verifiedAt": "2026-12-19"
+    "verifiedAt": "2026-12-23",
+    "image": "assets/news/riyadh-2027.svg",
+    "imageAlt": "Иллюстрация с датой и городом шоу: 10–11 апреля 2027, Эр-Рияд",
+    "imageCredit": "Иллюстрация Wrestling Hub"
   },
   {
     "id": "saturday-nights-main-event-orlando-2027",
@@ -19,11 +22,14 @@
     "tags": [
       "Анонс"
     ],
-    "summary": "Шоу примет Kia Center. Продажа билетов открывается 18 декабря, а накануне действует пресейл, в том числе для участников Club WWE.",
+    "summary": "Шоу примет Kia Center в Орландо. Продажа билетов была назначена на 18 декабря, прямой эфир в США пойдёт на Peacock.",
     "publishedAt": "2026-12-15",
     "sourceName": "corporate.wwe.com",
     "sourceUrl": "https://corporate.wwe.com/about/news/2026/12-15-2026-0",
-    "verifiedAt": "2026-12-19"
+    "verifiedAt": "2026-12-23",
+    "image": "assets/news/orlando-2027.svg",
+    "imageAlt": "Иллюстрация с датой и городом шоу: 6 марта 2027, Орландо",
+    "imageCredit": "Иллюстрация Wrestling Hub"
   },
   {
     "id": "royal-rumble-2027-date",
@@ -36,6 +42,9 @@
     "publishedAt": "2026-11-02",
     "sourceName": "corporate.wwe.com",
     "sourceUrl": "https://corporate.wwe.com/about/news/2026/11-02-2026",
-    "verifiedAt": "2026-12-19"
+    "verifiedAt": "2026-12-23",
+    "image": "assets/news/glendale-2027.svg",
+    "imageAlt": "Иллюстрация с датой и городом шоу: 6 февраля 2027, Глендейл",
+    "imageCredit": "Иллюстрация Wrestling Hub"
   }
 ]

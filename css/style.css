@@ -564,7 +564,7 @@ noscript .state-card { margin-bottom: 16px; }
 
 .news-card { display: flex; flex-direction: column; }
 .news-card__media {
-  position: relative; display: grid; aspect-ratio: 3 / 1; margin: -16px -16px 14px; overflow: hidden; place-items: center;
+  position: relative; display: grid; aspect-ratio: 21 / 9; margin: -16px -16px 14px; overflow: hidden; place-items: center;
   border-radius: var(--radius-card) var(--radius-card) 0 0;
   background: linear-gradient(135deg, var(--color-surface-2), var(--color-page));
   border-bottom: 3px solid var(--color-accent);
@@ -652,3 +652,5 @@ p.event-card__matches { padding-top: 10px; }
 .event-card__matches .match-card { padding: 12px; background: var(--color-surface-2); }
 .event-card__matches .match-card:hover { transform: none; }
 .match-card__winner { color: var(--color-ok); font-weight: 700; }
+
+.news-card__credit { position: absolute; right: 6px; bottom: 4px; padding: 0 6px; border-radius: 4px; background: rgb(0 0 0 / 70%); color: #fff; font-size: 0.72rem; }

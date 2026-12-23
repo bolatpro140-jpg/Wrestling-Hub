@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 360" width="840" height="360">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#11151a"/><stop offset="1" stop-color="#5a3310"/></linearGradient></defs>
+<rect width="840" height="360" fill="url(#g)"/>
+<path d="M300 0L420 250 200 0zM640 0L440 250 540 0z" fill="#fff" opacity=".06"/>
+<path d="M150 260H690L780 340H60z" fill="#0b0d10" opacity=".75"/>
+<g stroke="#f5c518" stroke-width="5" fill="none" opacity=".9"><path d="M150 205H690"/><path d="M150 232H690" opacity=".7"/><path d="M150 259H690" opacity=".5"/></g>
+<g fill="#f2f4f7"><rect x="142" y="190" width="14" height="80" rx="4"/><rect x="684" y="190" width="14" height="80" rx="4"/></g>
+<g text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, Arial, sans-serif" font-weight="700">
+<text x="420" y="125" font-size="96" fill="#fff" letter-spacing="3">06.02</text>
+<text x="420" y="170" font-size="34" fill="#f5c518" letter-spacing="10">ГЛЕНДЕЙЛ · 2027</text></g>
+</svg>

@@ -414,7 +414,8 @@ export function createVideoCard(video) {
 export function createNewsCard(news, data) {
   const item = createElement("li", undefined, "news-card");
   const media = createElement("div", undefined, "news-card__media");
-  if (typeof news.image === "string" && news.image.startsWith("https://")) {
+  // Картинка: лицензированная по HTTPS или собственная из assets/.
+  if (typeof news.image === "string" && /^(https:\/\/|assets\/)/.test(news.image)) {
     const image = createElement("img");
     image.src = news.image;
     image.alt = news.imageAlt ?? "";
@@ -422,6 +423,7 @@ export function createNewsCard(news, data) {
     if (news.imageCredit) image.title = news.imageCredit;
     image.addEventListener("error", () => image.remove(), { once: true });
     media.append(image);
+    if (news.imageCredit) media.append(createElement("span", news.imageCredit, "news-card__credit"));
   }
   const mark = createElement("span", news.promotion ? promotionLabel(news.promotion) : initials(news.sourceName ?? news.title), "news-card__mark");
   mark.setAttribute("aria-hidden", "true");

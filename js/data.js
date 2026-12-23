@@ -91,8 +91,10 @@ function validateRecord(name, record, label) {
     });
   }
 
-  if (name === "news" && (typeof record.title !== "string" || !/^\d{4}-\d{2}-\d{2}/.test(record.publishedAt ?? ""))) {
-    throw new Error(`${label}: у новости нужны title и publishedAt`);
+  if (name === "news") {
+    const missing = ["title", "summary", "sourceName"].filter((field) => typeof record[field] !== "string" || !record[field].trim());
+    if (!/^\d{4}-\d{2}-\d{2}/.test(record.publishedAt ?? "")) missing.push("publishedAt");
+    if (missing.length) throw new Error(`${label}: у новости не заполнено: ${missing.join(", ")}`);
   }
 }
 
