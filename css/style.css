@@ -564,7 +564,7 @@ noscript .state-card { margin-bottom: 16px; }
 
 .news-card { display: flex; flex-direction: column; }
 .news-card__media {
-  position: relative; display: grid; aspect-ratio: 21 / 9; margin: -16px -16px 14px; overflow: hidden; place-items: center;
+  position: relative; display: grid; aspect-ratio: 3 / 1; margin: -16px -16px 14px; overflow: hidden; place-items: center;
   border-radius: var(--radius-card) var(--radius-card) 0 0;
   background: linear-gradient(135deg, var(--color-surface-2), var(--color-page));
   border-bottom: 3px solid var(--color-accent);
@@ -615,3 +615,20 @@ noscript .state-card { margin-bottom: 16px; }
   .compare-table tbody th { width: auto; }
   .compare-table thead th .compare-photo { width: 84px; height: 104px; font-size: 1.8rem; }
 }
+
+/* ---------- чемпионства: эмблема и история ---------- */
+.championship-list { align-items: start; }
+.championship-card__media {
+  position: relative; display: grid; aspect-ratio: 3 / 1; margin: -16px -16px 14px; overflow: hidden; place-items: center;
+  border-radius: var(--radius-card) var(--radius-card) 0 0; background: linear-gradient(135deg, var(--color-surface-2), var(--color-page));
+}
+.championship-card__plate {
+  display: grid; width: 96px; height: 68px; place-items: center; border: 3px double #e8b84a; border-radius: 50%;
+  color: #e8b84a; font-family: var(--font-heading); font-size: 1.4rem; font-weight: 700;
+  box-shadow: -46px 0 0 -18px var(--color-border), 46px 0 0 -18px var(--color-border);
+}
+.championship-card__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--color-surface-2); }
+.championship-card__history { margin-top: 10px; border-top: 1px solid var(--color-border); }
+.championship-card__history summary { min-height: 40px; padding-top: 8px; cursor: pointer; font-weight: 700; }
+.reign-list { display: grid; gap: 8px; margin: 4px 0 8px; padding-left: 20px; }
+.reign-list li span { display: block; font-size: 0.85rem; }

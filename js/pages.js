@@ -500,17 +500,37 @@ function renderChampionships(data) {
   if (!currentList) return;
 
   const active = data.championships.filter((championship) => championship.status === "active");
-  const categories = [...new Set(active.map((championship) => championship.category).filter(Boolean))];
+  const promotions = [...new Set(active.map((championship) => championship.promotion))];
+  const requested = new URLSearchParams(location.search).get("promotion");
+  let promotion = promotions.includes(requested) ? requested : "";
   let category = categoryNames[location.hash.slice(1)] ? location.hash.slice(1) : "";
+  const byPromotion = () => (promotion ? active.filter((item) => item.promotion === promotion) : active);
 
   function renderCurrent() {
-    const shown = category ? active.filter((championship) => championship.category === category) : active;
-    replaceList(currentList, shown, (championship) => createChampionshipCard(championship, data), "Активных титулов пока нет");
+    const shown = byPromotion().filter((item) => !category || item.category === category);
+    replaceList(currentList, shown, (item) => createChampionshipCard(item, data, { detailed: true }), "Активных титулов пока нет");
   }
-  createChipGroup($("title-filters"), [
-    { value: "", label: "Все", count: active.length },
-    ...categories.map((value) => ({ value, label: categoryNames[value] ?? value, count: active.filter((item) => item.category === value).length }))
-  ], category, (value) => { category = value; renderCurrent(); });
+
+  function renderCategoryChips() {
+    const available = byPromotion();
+    const categories = [...new Set(available.map((item) => item.category).filter(Boolean))];
+    if (!categories.includes(category)) category = "";
+    createChipGroup($("title-filters"), [
+      { value: "", label: "Все типы", count: available.length },
+      ...categories.map((value) => ({ value, label: categoryNames[value] ?? value, count: available.filter((item) => item.category === value).length }))
+    ], category, (value) => { category = value; renderCurrent(); });
+  }
+
+  createChipGroup($("title-promotion-filters"), [
+    { value: "", label: "Все промоушены", count: active.length },
+    ...promotions.map((value) => ({ value, label: promotionLabel(value), count: active.filter((item) => item.promotion === value).length }))
+  ], promotion, (value) => {
+    promotion = value;
+    updateUrl(new URLSearchParams(value ? { promotion: value } : {}));
+    renderCategoryChips();
+    renderCurrent();
+  });
+  renderCategoryChips();
   renderCurrent();
 
   const history = data.championships.flatMap((championship) => championship.reigns

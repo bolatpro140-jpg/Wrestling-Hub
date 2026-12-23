@@ -126,15 +126,59 @@ function holdersOf(championship, data) {
   return { reign, holders };
 }
 
-export function createChampionshipCard(championship, data) {
+// Изображение титула публикуется только по лицензии (поля image и imageCredit), иначе нейтральная эмблема.
+function championshipMedia(championship) {
+  const media = createElement("div", undefined, "championship-card__media");
+  const plate = createElement("span", promotionLabel(championship.promotion), "championship-card__plate");
+  plate.setAttribute("aria-hidden", "true");
+  media.append(plate);
+  if (typeof championship.image === "string" && championship.image.startsWith("https://")) {
+    const image = createElement("img");
+    image.src = championship.image;
+    image.alt = championship.name;
+    image.loading = "lazy";
+    if (championship.imageCredit) image.title = championship.imageCredit;
+    image.addEventListener("error", () => image.remove(), { once: true });
+    media.append(image);
+  }
+  return media;
+}
+
+function reignHistory(championship, data) {
+  const details = createElement("details", undefined, "championship-card__history");
+  details.append(createElement("summary", `История чемпионов (записей: ${championship.reigns.length})`));
+  const list = createElement("ol", undefined, "reign-list");
+  [...championship.reigns]
+    .sort((a, b) => (a.endedAt == null ? -1 : b.endedAt == null ? 1 : b.endedAt.localeCompare(a.endedAt)))
+    .forEach((reign) => {
+      const item = createElement("li");
+      reign.championIds.forEach((id, index) => {
+        const wrestler = findWrestler(data, id);
+        if (index) item.append(" и ");
+        item.append(wrestler ? createWrestlerLink(wrestler) : "Чемпион не указан");
+      });
+      const start = reign.startedAt ? formatDate(reign.startedAt) : "начало неизвестно";
+      const end = reign.endedAt == null ? "по настоящее время (на дату проверки)" : formatDate(reign.endedAt);
+      item.append(createElement("span", `${start} – ${end}`, "muted"));
+      list.append(item);
+    });
+  details.append(list);
+  if (!championship.reigns.some((reign) => reign.endedAt != null)) {
+    details.append(createElement("p", "Предыдущие чемпионы ещё не добавлены в базу.", "muted"));
+  }
+  return details;
+}
+
+export function createChampionshipCard(championship, data, { detailed = false } = {}) {
   const item = createElement("li", undefined, "championship-card");
   item.id = `title-${championship.id}`;
   item.dataset.category = championship.category ?? "";
 
   const meta = createElement("p", undefined, "badge-row");
   if (championship.category) meta.append(createBadge(categoryNames[championship.category] ?? championship.category, "accent"));
-  meta.append(createBadge(championship.brand ?? promotionLabel(championship.promotion)));
-  item.append(meta, createElement("h3", championship.name, "championship-card__name"));
+  meta.append(createBadge(promotionLabel(championship.promotion)));
+  if (championship.brand && championship.brand !== promotionLabel(championship.promotion)) meta.append(createBadge(championship.brand, "brand"));
+  item.append(championshipMedia(championship), meta, createElement("h3", championship.name, "championship-card__name"));
 
   const { reign, holders } = holdersOf(championship, data);
   if (holders.length) {
@@ -150,6 +194,7 @@ export function createChampionshipCard(championship, data) {
   }
   item.append(createElement("p", `Чемпион с: ${formatDate(reign?.startedAt)}`, "championship-card__since"));
   item.append(createElement("p", `Информация подтверждена: ${formatDate(reign?.verifiedAt ?? championship.verifiedAt)}`, "championship-card__verified"));
+  if (detailed) item.append(reignHistory(championship, data));
   const sourceLink = createSourceLink(championship);
   if (sourceLink) item.append(sourceLink);
   return item;
