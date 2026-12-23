@@ -2,6 +2,8 @@ import { createElement, readStoredIds, writeStoredValue, showToast } from "./uti
 
 const favoritesStorageKey = "wrestlingHubFavorites";
 const favoriteIds = new Set(readStoredIds(favoritesStorageKey));
+// Id, которые есть в каталоге: нужны, чтобы счётчик не учитывал удалённые из базы записи.
+let knownIds = null;
 
 export const isFavorite = (id) => favoriteIds.has(id);
 export const listFavoriteIds = () => [...favoriteIds];
@@ -33,6 +35,33 @@ export function createFavoriteButton(wrestler, variant = "icon") {
   return button;
 }
 
+function updateFavoriteCount() {
+  const count = [...favoriteIds].filter((id) => !knownIds || knownIds.has(id)).length;
+  document.querySelectorAll("[data-favorites-count]").forEach((element) => { element.textContent = String(count); });
+}
+
+export function setKnownWrestlers(ids) {
+  knownIds = new Set(ids);
+  updateFavoriteCount();
+}
+
+function refresh() {
+  updateFavoriteCount();
+  document.querySelectorAll("[data-favorite-id]").forEach(updateFavoriteButton);
+  document.dispatchEvent(new CustomEvent("favorites-changed"));
+}
+
+function save() {
+  return writeStoredValue(favoritesStorageKey, JSON.stringify([...favoriteIds]));
+}
+
+export function clearFavorites() {
+  favoriteIds.clear();
+  if (save()) showToast("Избранное очищено");
+  else showToast("Браузер не дал сохранить изменение", "error");
+  refresh();
+}
+
 export function initializeFavoriteControls() {
   document.addEventListener("click", (event) => {
     const button = event.target.closest("[data-favorite-id]");
@@ -42,10 +71,18 @@ export function initializeFavoriteControls() {
     const nowFavorite = !favoriteIds.has(favoriteId);
     if (nowFavorite) favoriteIds.add(favoriteId);
     else favoriteIds.delete(favoriteId);
-    writeStoredValue(favoritesStorageKey, JSON.stringify([...favoriteIds]));
 
-    showToast(`${favoriteName ?? "Рестлер"}: ${nowFavorite ? "добавлен в избранное" : "убран из избранного"}`);
-    document.querySelectorAll("[data-favorite-id]").forEach(updateFavoriteButton);
-    document.dispatchEvent(new CustomEvent("favorites-changed"));
+    if (save()) showToast(`${favoriteName ?? "Рестлер"}: ${nowFavorite ? "добавлен в избранное" : "убран из избранного"}`);
+    else showToast("Браузер не дал сохранить избранное: после перезагрузки оно пропадёт", "error");
+    refresh();
   });
+
+  // Изменения из другой вкладки.
+  window.addEventListener("storage", (event) => {
+    if (event.key !== favoritesStorageKey && event.key !== null) return;
+    favoriteIds.clear();
+    readStoredIds(favoritesStorageKey).forEach((id) => favoriteIds.add(id));
+    refresh();
+  });
+  updateFavoriteCount();
 }

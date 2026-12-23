@@ -34,8 +34,9 @@ export function readStoredValue(key, fallback) {
 export function writeStoredValue(key, value) {
   try {
     localStorage.setItem(key, value);
+    return true;
   } catch {
-    return;
+    return false;
   }
 }
 
