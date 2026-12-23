@@ -1,5 +1,5 @@
 import {
-  createElement, promotionLabel, statusNames, categoryNames, formatDate, brandKey, initials, todayIso
+  createElement, promotionLabel, statusNames, categoryNames, formatDate, brandKey, initials, todayIso, membershipState
 } from "./utils.js";
 import { createFavoriteButton } from "./favorites.js";
 
@@ -253,37 +253,80 @@ export function createEventCard(event) {
   return item;
 }
 
+const factionStatusNames = { active: "Действует", disbanded: "Распалась", inactive: "Не выступает" };
+
+// Связанные события: явный список eventIds плюс матчи, где участвуют минимум двое из текущего состава.
+function relatedEvents(faction, data, currentIds) {
+  return data.events
+    .filter((event) => faction.eventIds?.includes(event.id)
+      || event.matches.some((match) => match.participantIds.filter((id) => currentIds.includes(id)).length >= 2))
+    .sort((a, b) => b.startsAt.localeCompare(a.startsAt));
+}
+
 export function createFactionCard(faction, data) {
   const item = createElement("li", undefined, "faction-card");
   item.id = `faction-${faction.id}`;
+
+  const media = createElement("div", undefined, "faction-card__media");
+  const mark = createElement("span", initials(faction.name.replace(/^The /, "")), "faction-card__mark");
+  mark.setAttribute("aria-hidden", "true");
+  media.append(mark);
+  if (typeof faction.image === "string" && faction.image.startsWith("https://")) {
+    const image = createElement("img");
+    image.src = faction.image;
+    image.alt = faction.name;
+    image.loading = "lazy";
+    if (faction.imageCredit) image.title = faction.imageCredit;
+    image.addEventListener("error", () => image.remove(), { once: true });
+    media.append(image);
+  }
+
   const badges = createElement("p", undefined, "badge-row");
   badges.append(createBadge(promotionLabel(faction.promotion)));
-  item.append(badges, createElement("h3", faction.name, "faction-card__name"));
+  badges.append(createBadge(factionStatusNames[faction.status] ?? "Статус: нет данных", faction.status === "active" ? "ok" : "muted"));
+  item.append(media, badges, createElement("h3", faction.name, "faction-card__name"),
+    createElement("p", faction.description || "Описание: нет данных", "faction-card__description"));
 
-  const current = faction.memberships.filter((membership) => membership.leftAt == null);
-  const former = faction.memberships.filter((membership) => membership.leftAt != null);
-  const renderMembers = (memberships, showLeft) => {
+  const renderMembers = (memberships) => {
     const list = createElement("ul", undefined, "member-list");
     memberships.forEach((membership) => {
       const wrestler = findWrestler(data, membership.wrestlerId);
       if (!wrestler) return;
       const member = createElement("li", undefined, "member");
       member.append(createAvatar(wrestler.name, "avatar avatar--small"), createWrestlerLink(wrestler));
-      const role = membership.role ? ` · ${membership.role}` : "";
-      const left = showLeft ? ` · покинул ${formatDate(membership.leftAt)}` : "";
-      member.append(createElement("span", `${role}${left}`, "muted"));
+      const extra = [membership.role, membership.leftAt ? `покинул ${formatDate(membership.leftAt)}` : ""].filter(Boolean).join(" · ");
+      if (extra) member.append(createElement("span", extra, "muted"));
       list.append(member);
     });
     return list;
   };
+  const byState = (state) => faction.memberships.filter((membership) => membershipState(membership) === state);
+  const current = byState("current");
 
   item.append(createElement("p", "Текущий состав", "label"));
-  item.append(current.length ? renderMembers(current, false) : createElement("p", "Состав: нет данных", "muted"));
-  if (former.length) {
-    const details = createElement("details", undefined, "faction-card__former");
-    details.append(createElement("summary", `Бывшие участники (${former.length})`), renderMembers(former, true));
-    item.append(details);
+  item.append(current.length ? renderMembers(current) : createElement("p", "Нет подтверждённых данных", "muted"));
+  [["unknown", "Связанные участники (текущий статус не подтверждён)"], ["former", "Бывшие участники"]].forEach(([state, title]) => {
+    const members = byState(state);
+    if (members.length) item.append(createElement("p", title, "label"), renderMembers(members));
+  });
+
+  item.append(createElement("p", "Связанные события", "label"));
+  const events = relatedEvents(faction, data, current.map((membership) => membership.wrestlerId));
+  if (events.length) {
+    const list = createElement("ul", undefined, "member-list");
+    events.forEach((event) => {
+      const link = createElement("a", `${event.name} · ${eventDateLabel(event)}`);
+      link.href = `event.html?id=${encodeURIComponent(event.id)}`;
+      const row = createElement("li");
+      row.append(link);
+      list.append(row);
+    });
+    item.append(list);
+  } else {
+    item.append(createElement("p", "Пока не добавлены", "muted"));
   }
+
+  item.append(createElement("p", `Информация подтверждена: ${formatDate(faction.verifiedAt)}`, "championship-card__verified"));
   const sourceLink = createSourceLink(faction);
   if (sourceLink) item.append(sourceLink);
   return item;

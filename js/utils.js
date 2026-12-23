@@ -94,3 +94,10 @@ export function todayIso() {
   const pad = (value) => String(value).padStart(2, "0");
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
+
+// Участие в группировке: "current" | "former" | "unknown" (источник не говорит, состоит ли сейчас).
+// Без поля state сохраняется прежнее правило: leftAt === null означает текущего участника.
+export function membershipState(membership) {
+  if (["current", "former", "unknown"].includes(membership.state)) return membership.state;
+  return membership.leftAt == null ? "current" : "former";
+}

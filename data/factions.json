@@ -1,1 +1,56 @@
-[]
+[
+  {
+    "id": "the-bloodline",
+    "name": "The Bloodline",
+    "promotion": "wwe",
+    "status": "unknown",
+    "description": "Группировка, лидером которой Roman Reigns стал после The Shield (по его официальному профилю WWE).",
+    "eventIds": [],
+    "memberships": [
+      {
+        "wrestlerId": "roman-reigns",
+        "state": "unknown",
+        "joinedAt": null,
+        "leftAt": null
+      }
+    ],
+    "sourceUrl": "https://www.wwe.com/superstars/roman-reigns",
+    "verifiedAt": "2026-12-09"
+  },
+  {
+    "id": "the-shield",
+    "name": "The Shield",
+    "promotion": "wwe",
+    "status": "unknown",
+    "description": "Группировка, в составе которой выступал Roman Reigns до лидерства в The Bloodline.",
+    "eventIds": [],
+    "memberships": [
+      {
+        "wrestlerId": "roman-reigns",
+        "state": "former",
+        "joinedAt": null,
+        "leftAt": null
+      }
+    ],
+    "sourceUrl": "https://www.wwe.com/superstars/roman-reigns",
+    "verifiedAt": "2026-12-09"
+  },
+  {
+    "id": "the-riott-squad",
+    "name": "The Riott Squad",
+    "promotion": "wwe",
+    "status": "unknown",
+    "description": "Группировка, в которой Liv Morgan начинала выступления в основном ростере WWE.",
+    "eventIds": [],
+    "memberships": [
+      {
+        "wrestlerId": "liv-morgan",
+        "state": "former",
+        "joinedAt": null,
+        "leftAt": null
+      }
+    ],
+    "sourceUrl": "https://www.wwe.com/superstars/liv-morgan",
+    "verifiedAt": "2026-12-09"
+  }
+]

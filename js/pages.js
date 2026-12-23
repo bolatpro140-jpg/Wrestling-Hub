@@ -1,6 +1,6 @@
 import {
   createElement, promotionLabel, statusNames, categoryNames, formatDate, brandsLabel, brandKey,
-  readStoredIds, readStoredValue, writeStoredValue, showToast
+  readStoredIds, readStoredValue, writeStoredValue, showToast, membershipState
 } from "./utils.js";
 import {
   findWrestler, replaceList, createBadge, createAvatar, createWrestlerLink, createSourceLink, wrestlerBadges,
@@ -339,7 +339,7 @@ function renderWrestlerProfile(data) {
 
   const factionHistory = data.factions.flatMap((faction) => faction.memberships
     .filter((membership) => membership.wrestlerId === wrestler.id).map((membership) => ({ faction, membership })));
-  const currentFactions = factionHistory.filter(({ membership }) => membership.leftAt == null);
+  const currentFactions = factionHistory.filter(({ membership }) => membershipState(membership) === "current");
   const titles = data.index.activeTitlesByWrestler.get(wrestler.id) ?? [];
   const titleLink = (championship) => {
     const link = createElement("a", championship.name);
@@ -460,7 +460,12 @@ function renderWrestlerProfile(data) {
     const heading = createElement("h3");
     heading.append(link);
     const role = membership.role ? `${membership.role} · ` : "";
-    item.append(heading, createElement("p", `${role}${membership.leftAt ? `покинул ${formatDate(membership.leftAt)}` : "состоит сейчас"}`, "muted"));
+    const state = {
+      current: "состоит сейчас",
+      former: membership.leftAt ? `покинул ${formatDate(membership.leftAt)}` : "бывший участник",
+      unknown: "текущее участие не подтверждено"
+    }[membershipState(membership)];
+    item.append(heading, createElement("p", `${role}${state}`, "muted"));
     return item;
   }, "Группировки в базе пока не указаны");
 
