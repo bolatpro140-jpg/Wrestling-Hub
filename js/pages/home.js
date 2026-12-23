@@ -14,7 +14,7 @@ function renderHomeStats(data) {
     [data.wrestlers.length, "рестлеров в базе"],
     [activeTitles, "действующих титулов"],
     [promotions.size, promotions.size === 1 ? "промоушен" : "промоушена"],
-    [data.sourceStatus.checkedAt ? data.sourceStatus.checkedAt.split("-").reverse().join(".") : "—", "последняя проверка"]
+    [data.sourceStatus?.checkedAt ? String(data.sourceStatus.checkedAt).split("-").reverse().join(".") : "—", "последняя проверка"]
   ].forEach(([value, label]) => {
     const item = createElement("div", undefined, "stat");
     item.append(createElement("dt", label, "stat__label"), createElement("dd", String(value), "stat__value"));

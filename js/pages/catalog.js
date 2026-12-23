@@ -1,6 +1,6 @@
 import { createWrestlerCard, replaceList } from "../components.js";
 import { isFavorite, listFavoriteIds } from "../favorites.js";
-import { createElement, promotionLabel, readStoredValue, statusNames, writeStoredValue } from "../utils.js";
+import { createElement, promotionLabel, readStoredValue, statusNames, writeStoredValue, normalizeText } from "../utils.js";
 import { renderRecentlyViewed } from "./recent.js";
 import { $, updateUrl } from "./shared.js";
 
@@ -76,9 +76,9 @@ export function renderWrestlerCatalog(data) {
   }
 
   function renderResults() {
-    const query = search.value.trim().toLocaleLowerCase("ru");
+    const query = normalizeText(search.value);
     const filtered = data.wrestlers
-      .filter((wrestler) => `${wrestler.name} ${wrestler.realName ?? ""}`.toLocaleLowerCase("ru").includes(query))
+      .filter((wrestler) => normalizeText(`${wrestler.name} ${wrestler.realName ?? ""}`).includes(query))
       .filter((wrestler) => !promotionFilter.value || wrestler.promotion === promotionFilter.value)
       .filter((wrestler) => !brandFilter.value || (wrestler.brands ?? []).includes(brandFilter.value))
       .filter((wrestler) => !statusFilter.value || wrestler.status === statusFilter.value)

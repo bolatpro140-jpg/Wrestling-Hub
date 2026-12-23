@@ -1,5 +1,5 @@
 import { createNewsCard, replaceList } from "../components.js";
-import { promotionLabel } from "../utils.js";
+import { promotionLabel, normalizeText } from "../utils.js";
 import { $ } from "./shared.js";
 
 export function newsSorted(data) {
@@ -22,10 +22,10 @@ export function renderNews(data) {
     .forEach((promotion) => promotionSelect.add(new Option(promotionLabel(promotion), promotion)));
 
   function renderResults() {
-    const query = search.value.trim().toLocaleLowerCase("ru");
+    const query = normalizeText(search.value);
     const filtered = items
       .filter((item) => !promotionSelect.value || item.promotion === promotionSelect.value)
-      .filter((item) => !query || `${item.title} ${item.summary ?? ""}`.toLocaleLowerCase("ru").includes(query));
+      .filter((item) => !query || normalizeText(`${item.title} ${item.summary ?? ""}`).includes(query));
     const visible = filtered.slice(0, visibleCount);
     replaceList(list, visible, (item) => createNewsCard(item, data), items.length === 0
       ? { title: "Новости пока не добавлены", text: "Каждая запись публикуется только со ссылкой на источник и датой проверки." }

@@ -1,5 +1,5 @@
 import { createAvatar } from "../components.js";
-import { createElement } from "../utils.js";
+import { createElement, normalizeText } from "../utils.js";
 import { $ } from "./shared.js";
 
 export function initializeGlobalSearch(data) {
@@ -22,10 +22,10 @@ export function initializeGlobalSearch(data) {
   }
 
   function update() {
-    const query = input.value.trim().toLocaleLowerCase("ru");
+    const query = normalizeText(input.value);
     if (query.length < 2) return close();
 
-    const found = entries.filter((entry) => entry.title.toLocaleLowerCase("ru").includes(query)).slice(0, 8);
+    const found = entries.filter((entry) => normalizeText(entry.title).includes(query)).slice(0, 8);
     results.replaceChildren();
     if (found.length === 0) results.append(createElement("li", "Ничего не найдено", "global-search__empty"));
     found.forEach((entry) => {

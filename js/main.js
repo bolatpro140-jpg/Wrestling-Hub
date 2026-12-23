@@ -92,6 +92,16 @@ function showLoadError(error) {
   document.querySelector("main")?.prepend(box);
 }
 
+// Последняя страховка: пользователь узнаёт о сбое, подробности остаются в консоли.
+let errorReported = false;
+function reportUnexpected() {
+  if (errorReported) return;
+  errorReported = true;
+  showToast("Что-то пошло не так. Обновите страницу.", "error");
+}
+window.addEventListener("error", (event) => { if (event.error) reportUnexpected(); });
+window.addEventListener("unhandledrejection", reportUnexpected);
+
 initializeTheme();
 initializeNavigation();
 initializeAccount();

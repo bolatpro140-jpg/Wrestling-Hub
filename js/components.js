@@ -3,6 +3,18 @@ import {
 } from "./utils.js";
 import { createFavoriteButton } from "./favorites.js";
 
+// Необязательная картинка: только HTTPS или собственный файл из assets/. Ошибка загрузки — запасной вариант.
+function optionalImage(src, { alt = "", credit, className, onError = (image) => image.remove() } = {}) {
+  if (typeof src !== "string" || !/^(https:\/\/|assets\/)/.test(src)) return null;
+  const image = createElement("img", undefined, className);
+  image.src = src;
+  image.alt = alt;
+  image.loading = "lazy";
+  if (credit) image.title = credit;
+  image.addEventListener("error", () => onError(image), { once: true });
+  return image;
+}
+
 export function findWrestler(data, wrestlerId) {
   return data.index.wrestlersById.get(wrestlerId);
 }
@@ -78,14 +90,10 @@ export function wrestlerBadges(wrestler, { withStatus = false } = {}) {
 
 // Фото публикуются только при наличии лицензии: запись задаёт image (HTTPS) и imageCredit.
 export function createPhoto(wrestler, className) {
-  if (typeof wrestler.image !== "string" || !wrestler.image.startsWith("https://")) return createAvatar(wrestler.name, className);
-  const photo = createElement("img", undefined, `${className} photo`);
-  photo.src = wrestler.image;
-  photo.alt = wrestler.name;
-  photo.loading = "lazy";
-  if (wrestler.imageCredit) photo.title = wrestler.imageCredit;
-  photo.addEventListener("error", () => photo.replaceWith(createAvatar(wrestler.name, className)), { once: true });
-  return photo;
+  return optionalImage(wrestler.image, {
+    alt: wrestler.name, credit: wrestler.imageCredit, className: `${className} photo`,
+    onError: (image) => image.replaceWith(createAvatar(wrestler.name, className))
+  }) ?? createAvatar(wrestler.name, className);
 }
 
 // detailed: статус всегда виден (в т.ч. «нет данных»), бренд-заглушка и кнопка «Открыть профиль».
@@ -132,15 +140,8 @@ function championshipMedia(championship) {
   const plate = createElement("span", promotionLabel(championship.promotion), "championship-card__plate");
   plate.setAttribute("aria-hidden", "true");
   media.append(plate);
-  if (typeof championship.image === "string" && championship.image.startsWith("https://")) {
-    const image = createElement("img");
-    image.src = championship.image;
-    image.alt = championship.name;
-    image.loading = "lazy";
-    if (championship.imageCredit) image.title = championship.imageCredit;
-    image.addEventListener("error", () => image.remove(), { once: true });
-    media.append(image);
-  }
+  const image = optionalImage(championship.image, { alt: championship.name, credit: championship.imageCredit });
+  if (image) media.append(image);
   return media;
 }
 
@@ -333,15 +334,8 @@ export function createFactionCard(faction, data) {
   const mark = createElement("span", initials(faction.name.replace(/^The /, "")), "faction-card__mark");
   mark.setAttribute("aria-hidden", "true");
   media.append(mark);
-  if (typeof faction.image === "string" && faction.image.startsWith("https://")) {
-    const image = createElement("img");
-    image.src = faction.image;
-    image.alt = faction.name;
-    image.loading = "lazy";
-    if (faction.imageCredit) image.title = faction.imageCredit;
-    image.addEventListener("error", () => image.remove(), { once: true });
-    media.append(image);
-  }
+  const image = optionalImage(faction.image, { alt: faction.name, credit: faction.imageCredit });
+  if (image) media.append(image);
 
   const badges = createElement("p", undefined, "badge-row");
   badges.append(createBadge(promotionLabel(faction.promotion)));
@@ -414,14 +408,8 @@ export function createVideoCard(video) {
 export function createNewsCard(news, data) {
   const item = createElement("li", undefined, "news-card");
   const media = createElement("div", undefined, "news-card__media");
-  // Картинка: лицензированная по HTTPS или собственная из assets/.
-  if (typeof news.image === "string" && /^(https:\/\/|assets\/)/.test(news.image)) {
-    const image = createElement("img");
-    image.src = news.image;
-    image.alt = news.imageAlt ?? "";
-    image.loading = "lazy";
-    if (news.imageCredit) image.title = news.imageCredit;
-    image.addEventListener("error", () => image.remove(), { once: true });
+  const image = optionalImage(news.image, { alt: news.imageAlt, credit: news.imageCredit });
+  if (image) {
     media.append(image);
     if (news.imageCredit) media.append(createElement("span", news.imageCredit, "news-card__credit"));
   }
@@ -457,4 +445,18 @@ export function createNewsCard(news, data) {
   const source = createSourceLink(news, "Читать первоисточник");
   if (source) item.append(source);
   return item;
+}
+
+// Экран «не найдено» для профиля и события. Зависимые разделы скрываются вместе с заглушками.
+export function showNotFound(container, sectionSelector, title, text, action) {
+  const box = createElement("div", undefined, "state-card");
+  box.append(createElement("h1", title), createElement("p", text, "muted"));
+  const back = createElement("a", action.label, "button");
+  back.href = action.href;
+  box.append(back);
+  container.append(box);
+  document.querySelectorAll(sectionSelector).forEach((section) => {
+    section.hidden = true;
+    section.querySelectorAll(".skeleton-card").forEach((card) => card.remove());
+  });
 }

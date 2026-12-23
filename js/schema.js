@@ -28,6 +28,38 @@ function requireSource(record, label) {
   if (protocol !== "https:") fail(`${label}: источник должен использовать HTTPS`);
 }
 
+const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+
+// Неверный тип необязательного поля не должен ломать страницу: поле заменяется пустым значением,
+// а проблема попадает в отчёт.
+function sanitize(record, label, errors) {
+  const lists = {
+    brands: isText, careerHighlights: isText, tags: isText, wrestlerIds: isText, eventIds: isText,
+    participantIds: isText, winnerIds: isText, championIds: isText,
+    reigns: isObject, memberships: isObject, matches: isObject
+  };
+  const texts = ["bio", "realName", "hometown", "heightImperial", "signatureMove", "birthDate", "debutDate",
+    "description", "image", "imageAlt", "imageCredit", "brand", "result", "summary", "role", "startedAt", "endedAt", "leftAt", "endsAt"];
+
+  Object.keys(record).forEach((field) => {
+    const value = record[field];
+    if (value === null || value === undefined) {
+      if (lists[field]) record[field] = [];
+      return;
+    }
+    if (lists[field]) {
+      const valid = Array.isArray(value) ? value.filter(lists[field]) : [];
+      if (!Array.isArray(value) || valid.length !== value.length) errors.push(`${label}.${field}: неверные значения пропущены`);
+      record[field] = valid;
+      if (lists[field] === isObject) valid.forEach((item, index) => sanitize(item, `${label}.${field}[${index}]`, errors));
+    } else if (texts.includes(field) && typeof value !== "string") {
+      errors.push(`${label}.${field}: ожидалась строка`);
+      delete record[field];
+    }
+  });
+  if ("venue" in record && !isObject(record.venue)) record.venue = {};
+}
+
 // Проверки одной записи. Ошибка здесь означает, что запись не публикуется.
 const rules = {
   wrestlers(record, label) {
@@ -123,6 +155,7 @@ export function validateData(raw) {
         if (!record || !isText(record.id) || !idPattern.test(record.id)) fail(`${label}: нужен id вида "latin-lowercase-1"`);
         if (seenIds.has(record.id)) fail(`${label}: повторяющийся id "${record.id}"`);
         requireSource(record, label);
+        sanitize(record, label, errors);
         rules[collection]?.(record, label);
         // Дубликат той же сущности под другим id.
         const title = record.name ?? record.title;

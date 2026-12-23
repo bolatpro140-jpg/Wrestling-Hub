@@ -9,37 +9,43 @@ const dataFiles = {
   news: "data/news.json"
 };
 
-// Файлы, без которых сайт работает (старые клоны проекта могут их не иметь).
-const optionalFiles = new Set(["news"]);
+// Без каталога рестлеров сайт бессмысленен; остальные разделы деградируют по отдельности.
+const requiredFiles = new Set(["wrestlers"]);
+const fileLabels = {
+  championships: "чемпионства", factions: "группировки", events: "события", videos: "видео", news: "новости"
+};
+const timeoutMs = 15000;
 
-async function fetchJson(path, optional = false) {
-  const response = await fetch(path);
+async function fetchJson(path) {
+  const options = typeof AbortSignal.timeout === "function" ? { signal: AbortSignal.timeout(timeoutMs) } : {};
+  const response = await fetch(path, options);
+  if (!response.ok) throw new Error(`Не удалось загрузить ${path}: ${response.status}`);
+  return response.json();
+}
 
-  if (!response.ok) {
-    if (optional && response.status === 404) return [];
-    throw new Error(`Не удалось загрузить ${path}: ${response.status}`);
+async function fetchCollection(name, path, failed) {
+  try {
+    const records = await fetchJson(path);
+    if (!Array.isArray(records)) throw new Error(`Ожидался JSON-массив в ${path}`);
+    return records;
+  } catch (error) {
+    if (requiredFiles.has(name)) throw error;
+    console.error(error);
+    failed.push(fileLabels[name] ?? name);
+    return [];
   }
-
-  const data = await response.json();
-  if (!Array.isArray(data)) {
-    throw new Error(`Ожидался JSON-массив в ${path}`);
-  }
-
-  return data;
 }
 
 async function fetchSourceStatus() {
-  const response = await fetch("data/source-status.json");
-  if (!response.ok) {
-    throw new Error(`Не удалось загрузить статус источников: ${response.status}`);
+  try {
+    const status = await fetchJson("data/source-status.json");
+    if (!status || !Array.isArray(status.sources)) throw new Error("Некорректный файл статуса источников");
+    status.sources = status.sources.filter((source) => source && typeof source.url === "string");
+    return status;
+  } catch (error) {
+    console.error(error);
+    return null;
   }
-
-  const sourceStatus = await response.json();
-  if (!sourceStatus || !Array.isArray(sourceStatus.sources)) {
-    throw new Error("Некорректный файл статуса источников");
-  }
-
-  return sourceStatus;
 }
 
 // Индексы считаются один раз: карточки и сортировка не ищут по массивам на каждый рендер.
@@ -64,16 +70,15 @@ export function buildIndex(data) {
 }
 
 export async function loadSiteData() {
+  const failed = [];
   const [entries, sourceStatus] = await Promise.all([
-    Promise.all(
-      Object.entries(dataFiles).map(async ([name, path]) => [name, await fetchJson(path, optionalFiles.has(name))])
-    ),
+    Promise.all(Object.entries(dataFiles).map(async ([name, path]) => [name, await fetchCollection(name, path, failed)])),
     fetchSourceStatus()
   ]);
 
   const { data: clean, errors: warnings } = validateData(Object.fromEntries(entries));
   warnings.forEach((warning) => console.warn(warning));
-  const data = { ...clean, sourceStatus, warnings };
+  const data = { ...clean, sourceStatus, warnings, failed };
   data.index = buildIndex(data);
   return data;
 }

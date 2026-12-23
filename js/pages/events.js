@@ -1,4 +1,4 @@
-import { createBadge, createEventCard, createMatchItem, createPhaseBadge, createSourceLink, eventDateLabel, eventPhase, noMatchesText, phaseLabels, replaceList } from "../components.js";
+import { createBadge, createEventCard, createMatchItem, createPhaseBadge, createSourceLink, eventDateLabel, eventPhase, noMatchesText, phaseLabels, replaceList, showNotFound } from "../components.js";
 import { createElement, promotionLabel } from "../utils.js";
 import { $, createChipGroup, setMeta, updateUrl } from "./shared.js";
 
@@ -62,13 +62,11 @@ export function renderEventDetails(data) {
   details.removeAttribute("aria-busy");
 
   if (!event) {
-    const missing = createElement("div", undefined, "state-card");
-    missing.append(createElement("h1", "Событие не найдено"), createElement("p", "Проверьте ссылку или откройте список событий.", "muted"));
-    const back = createElement("a", "Все события", "button");
-    back.href = "events.html";
-    missing.append(back);
-    details.append(missing);
-    document.querySelector(".event-page__section")?.setAttribute("hidden", "");
+    const failed = data.failed.includes("события");
+    showNotFound(details, ".event-page__section",
+      failed ? "Событие не загрузилось" : "Событие не найдено",
+      failed ? "Не удалось загрузить список событий. Обновите страницу." : "Проверьте ссылку или откройте список событий.",
+      { label: "Все события", href: "events.html" });
     return;
   }
 

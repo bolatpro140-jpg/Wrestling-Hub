@@ -6,7 +6,10 @@ const sessionStorageKey = "wrestlingHubSession";
 function readUsers() {
   try {
     const users = JSON.parse(readStoredValue(usersStorageKey, "[]"));
-    return Array.isArray(users) ? users : [];
+    // Повреждённые записи пропускаются, чтобы вход не падал.
+    return Array.isArray(users)
+      ? users.filter((user) => user && [user.email, user.name, user.hash].every((value) => typeof value === "string") && /^([0-9a-f]{2})+$/.test(user.salt))
+      : [];
   } catch {
     return [];
   }
@@ -105,7 +108,7 @@ export function initializeAccount() {
         if (!form.reportValidity()) return;
         const name = form.elements["account-name"].value.trim();
         const users = readUsers().map((entry) => (entry.email === user.email ? { ...entry, name } : entry));
-        writeStoredValue(usersStorageKey, JSON.stringify(users));
+        if (!writeStoredValue(usersStorageKey, JSON.stringify(users))) return showToast("Браузер не дал сохранить имя", "error");
         refreshButton();
         showToast("Имя обновлено");
       });
@@ -129,10 +132,28 @@ export function initializeAccount() {
           showToast("Не удалось выполнить действие", "error");
           return;
         }
+        if (submit.disabled) return;
+        submit.disabled = true;
+        try {
+          await submitCredentials();
+        } catch (error) {
+          console.error(error);
+          status.textContent = "Не удалось выполнить действие. Попробуйте ещё раз.";
+          showToast("Ошибка аккаунта", "error");
+        } finally {
+          submit.disabled = false;
+        }
+      });
+
+      async function submitCredentials() {
         const email = form.elements["account-email"].value.trim().toLowerCase();
         const password = form.elements["account-password"].value;
         const users = readUsers();
         const existing = users.find((entry) => entry.email === email);
+        const storageFailed = () => {
+          status.textContent = "Браузер не разрешает сохранять данные, поэтому аккаунт недоступен.";
+          showToast("Не удалось сохранить", "error");
+        };
         if (mode === "register") {
           if (existing) {
             status.textContent = "Аккаунт с таким email уже есть.";
@@ -142,8 +163,7 @@ export function initializeAccount() {
           const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
           const name = form.elements["account-name"].value.trim();
           users.push({ email, name, salt, hash: await hashPassword(password, salt) });
-          writeStoredValue(usersStorageKey, JSON.stringify(users));
-          writeStoredValue(sessionStorageKey, email);
+          if (!writeStoredValue(usersStorageKey, JSON.stringify(users)) || !writeStoredValue(sessionStorageKey, email)) return storageFailed();
           showToast("Аккаунт создан в демо-режиме");
         } else {
           if (!existing || (await hashPassword(password, existing.salt)) !== existing.hash) {
@@ -151,12 +171,12 @@ export function initializeAccount() {
             showToast("Не удалось войти", "error");
             return;
           }
-          writeStoredValue(sessionStorageKey, email);
+          if (!writeStoredValue(sessionStorageKey, email)) return storageFailed();
           showToast("Вы вошли в аккаунт");
         }
         refreshButton();
         dialog.close();
-      });
+      }
     }
     dialog.replaceChildren(form);
   }

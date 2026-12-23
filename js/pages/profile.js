@@ -1,4 +1,4 @@
-import { createBadge, createPhoto, createSourceLink, createWrestlerCard, eventDateLabel, findWrestler, replaceList, wrestlerBadges } from "../components.js";
+import { createBadge, createPhoto, createSourceLink, createWrestlerCard, eventDateLabel, findWrestler, replaceList, wrestlerBadges, showNotFound } from "../components.js";
 import { createFavoriteButton } from "../favorites.js";
 import { brandKey, createElement, formatDate, membershipState, promotionLabel, showToast, statusNames } from "../utils.js";
 import { addRecentlyViewed, renderRecentlyViewed } from "./recent.js";
@@ -13,16 +13,8 @@ export function renderWrestlerProfile(data) {
   profile.removeAttribute("aria-busy");
 
   if (!wrestler) {
-    const missing = createElement("div", undefined, "state-card");
-    missing.append(
-      createElement("h1", "Рестлер не найден"),
-      createElement("p", "Проверьте ссылку или найдите рестлера в каталоге.", "muted")
-    );
-    const back = createElement("a", "Открыть каталог", "button");
-    back.href = "wrestlers.html";
-    missing.append(back);
-    profile.append(missing);
-    document.querySelectorAll(".wrestler-page__section").forEach((section) => { section.hidden = true; });
+    showNotFound(profile, ".wrestler-page__section", "Рестлер не найден", "Проверьте ссылку или найдите рестлера в каталоге.",
+      { label: "Открыть каталог", href: "wrestlers.html" });
     return;
   }
 

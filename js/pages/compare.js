@@ -1,5 +1,5 @@
 import { createPhoto, createWrestlerLink, findWrestler } from "../components.js";
-import { brandKey, createElement, formatDate, promotionLabel, statusNames } from "../utils.js";
+import { brandKey, createElement, formatDate, promotionLabel, statusNames, normalizeText } from "../utils.js";
 import { $, updateUrl } from "./shared.js";
 
 export function renderCompare(data) {
@@ -17,9 +17,9 @@ export function renderCompare(data) {
 
   // Поиск сужает список в select; единственное совпадение выбирается сразу.
   function fillOptions({ select, search }) {
-    const query = search.value.trim().toLocaleLowerCase("ru");
+    const query = normalizeText(search.value);
     const selected = select.value;
-    const matches = wrestlers.filter((w) => `${w.name} ${w.realName ?? ""}`.toLocaleLowerCase("ru").includes(query));
+    const matches = wrestlers.filter((w) => normalizeText(`${w.name} ${w.realName ?? ""}`).includes(query));
     select.replaceChildren(new Option(matches.length ? "— выберите —" : "Никого не найдено", ""));
     matches.forEach((w) => select.add(new Option(w.name, w.id)));
     if (query && matches.length === 1) select.value = matches[0].id;

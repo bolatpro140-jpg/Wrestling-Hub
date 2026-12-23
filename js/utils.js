@@ -102,3 +102,8 @@ export function membershipState(membership) {
   if (["current", "former", "unknown"].includes(membership.state)) return membership.state;
   return membership.leftAt == null ? "current" : "former";
 }
+
+// Поиск без учёта регистра, «ё/е» и лишних пробелов.
+export function normalizeText(value) {
+  return String(value ?? "").toLocaleLowerCase("ru").replace(/ё/g, "е").replace(/\s+/g, " ").trim();
+}
