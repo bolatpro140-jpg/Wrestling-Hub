@@ -50,16 +50,12 @@
   <main id="main-content" class="events-page">
     <noscript><p class="state-card">Для работы сайта нужен включённый JavaScript.</p></noscript>
     <h1>События</h1>
-    <p class="page-lead">Предстоящие шоу и результаты прошедших. У каждого матча есть ссылка на источник.</p>
-    <div id="events-tabs" class="chip-group" role="group" aria-label="Показать события"></div>
-    <section id="upcoming-section" class="events-page__section" aria-labelledby="upcoming-heading">
-      <h2 id="upcoming-heading">Предстоящие</h2>
-      <ul id="upcoming-event-list" class="event-list" data-skeleton="3"></ul>
-    </section>
-    <section id="past-section" class="events-page__section" aria-labelledby="past-heading">
-      <h2 id="past-heading">Прошедшие</h2>
-      <ul id="past-event-list" class="event-list" data-skeleton="3"></ul>
-    </section>
+    <p class="page-lead">Расписание, матчи и участники. Победители показываются только у завершённых событий и только по официальному источнику.</p>
+    <div id="events-promotion-filters" class="chip-group" role="group" aria-label="Фильтр по промоушену"></div>
+    <div id="events-status-filters" class="chip-group" role="group" aria-label="Фильтр по статусу"></div>
+    <p id="events-count" class="muted" aria-live="polite"></p>
+    <h2 class="visually-hidden">Список событий</h2>
+    <ul id="event-list" class="event-list" data-skeleton="3"></ul>
   </main>
   <footer class="site-footer">
     <p>Wrestling Hub — неофициальный фан-сайт, не связанный с WWE.</p>

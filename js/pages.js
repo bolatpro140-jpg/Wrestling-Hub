@@ -5,7 +5,7 @@ import {
 import {
   findWrestler, replaceList, createBadge, createAvatar, createWrestlerLink, createSourceLink, wrestlerBadges,
   createWrestlerCard, createPhoto, createChampionshipCard, createEventCard, createFactionCard, createVideoCard, createNewsCard,
-  eventPhase, eventDateLabel
+  eventPhase, eventDateLabel, phaseLabels, createPhaseBadge, createMatchItem, noMatchesText
 } from "./components.js";
 import { createFavoriteButton, isFavorite, listFavoriteIds } from "./favorites.js";
 
@@ -137,7 +137,7 @@ function renderHome(data) {
 
   const upcoming = data.events.filter((event) => eventPhase(event) === "upcoming")
     .sort((first, second) => first.startsAt.localeCompare(second.startsAt)).slice(0, 3);
-  replaceList($("upcoming-events"), upcoming, createEventCard, {
+  replaceList($("upcoming-events"), upcoming, (event) => createEventCard(event), {
     title: "Предстоящих событий пока нет",
     text: "Событие появится после проверки на официальной странице расписания.",
     action: { label: "Все события", href: "events.html" }
@@ -485,7 +485,8 @@ function renderWrestlerProfile(data) {
       const opponents = match.participantIds.filter((id) => id !== wrestler.id)
         .map((id) => findWrestler(data, id)?.name).filter(Boolean).join(", ");
       let outcome;
-      if (event.status === "upcoming") outcome = match.confirmationStatus === "rumor" ? "слух, не подтверждено" : "матч подтверждён";
+      if (event.status === "cancelled") outcome = "событие отменено";
+      else if (event.status === "upcoming") outcome = match.confirmationStatus === "rumor" ? "слух, не подтверждено" : "матч подтверждён";
       else if (match.winnerIds.length) outcome = match.winnerIds.includes(wrestler.id) ? "победа" : "поражение";
       else outcome = match.result || "результат: нет данных";
       item.append(createElement("p", `${opponents ? `против: ${opponents} · ` : ""}${outcome}`));
@@ -581,29 +582,54 @@ function renderVideos(data) {
 /* ---------- события ---------- */
 
 function renderEvents(data) {
-  const upcomingList = $("upcoming-event-list");
-  if (!upcomingList) return;
+  const list = $("event-list");
+  if (!list) return;
 
-  const events = [...data.events].sort((first, second) => first.startsAt.localeCompare(second.startsAt));
-  const upcoming = events.filter((event) => eventPhase(event) === "upcoming");
-  const past = events.filter((event) => eventPhase(event) !== "upcoming").reverse();
+  // Сначала предстоящие (ближайшие первыми), затем остальные (свежие первыми).
+  const events = [...data.events].sort((first, second) => {
+    const a = eventPhase(first) === "upcoming";
+    const b = eventPhase(second) === "upcoming";
+    if (a !== b) return a ? -1 : 1;
+    return a ? first.startsAt.localeCompare(second.startsAt) : second.startsAt.localeCompare(first.startsAt);
+  });
+  const promotions = [...new Set(events.map((event) => event.promotion))];
+  const statuses = ["upcoming", "completed", "cancelled", ...(events.some((event) => eventPhase(event) === "stale") ? ["stale"] : [])];
+  const params = new URLSearchParams(location.search);
+  let promotion = promotions.includes(params.get("promotion")) ? params.get("promotion") : "";
+  let status = statuses.includes(params.get("status")) ? params.get("status") : "";
+  const byPromotion = () => events.filter((event) => !promotion || event.promotion === promotion);
 
-  replaceList(upcomingList, upcoming, createEventCard, {
-    title: "Предстоящих событий пока нет",
-    text: "Событие появится после проверки на официальной странице расписания."
-  });
-  replaceList($("past-event-list"), past, createEventCard, {
-    title: "Прошедших событий пока нет", text: "Результаты добавляются после проверки на официальных страницах."
-  });
+  function render() {
+    const shown = byPromotion().filter((event) => !status || eventPhase(event) === status);
+    replaceList(list, shown, (event) => createEventCard(event, data), {
+      title: status === "completed" ? "Завершённых событий в базе пока нет"
+        : status === "cancelled" ? "Отменённых событий в базе нет" : "Событий не найдено",
+      text: "Записи добавляются только после проверки по официальному источнику."
+    });
+    $("events-count").textContent = `Показано: ${shown.length} из ${events.length}`;
+    const next = new URLSearchParams();
+    if (promotion) next.set("promotion", promotion);
+    if (status) next.set("status", status);
+    updateUrl(next);
+  }
 
-  createChipGroup($("events-tabs"), [
-    { value: "all", label: "Все", count: events.length },
-    { value: "upcoming", label: "Предстоящие", count: upcoming.length },
-    { value: "past", label: "Прошедшие", count: past.length }
-  ], "all", (value) => {
-    $("upcoming-section").hidden = value === "past";
-    $("past-section").hidden = value === "upcoming";
-  });
+  function renderStatusChips() {
+    const available = byPromotion();
+    createChipGroup($("events-status-filters"), [
+      { value: "", label: "Все статусы", count: available.length },
+      ...statuses.map((value) => ({
+        value, label: value === "stale" ? "Без статуса" : phaseLabels[value],
+        count: available.filter((event) => eventPhase(event) === value).length
+      }))
+    ], status, (value) => { status = value; render(); });
+  }
+
+  createChipGroup($("events-promotion-filters"), [
+    { value: "", label: "Все промоушены", count: events.length },
+    ...promotions.map((value) => ({ value, label: promotionLabel(value), count: events.filter((event) => event.promotion === value).length }))
+  ], promotion, (value) => { promotion = value; renderStatusChips(); render(); });
+  renderStatusChips();
+  render();
 }
 
 function renderEventDetails(data) {
@@ -626,11 +652,10 @@ function renderEventDetails(data) {
   }
 
   setMeta(event.name, `${event.name}: дата, место проведения, матчи и результаты.`);
-  const phase = eventPhase(event);
   const badges = createElement("p", undefined, "badge-row");
   badges.append(createBadge(promotionLabel(event.promotion)));
   if (event.brand) badges.append(createBadge(event.brand, "brand"));
-  badges.append(createBadge(phase === "upcoming" ? "Предстоит" : phase === "stale" ? "Дата прошла — результаты не добавлены" : "Завершено", phase === "upcoming" ? "ok" : "muted"));
+  badges.append(createPhaseBadge(event));
   const venue = [event.venue?.name, event.venue?.city, event.venue?.country].filter(Boolean).join(", ") || "Место: нет данных";
 
   const hero = createElement("header", undefined, "event-hero");
@@ -639,33 +664,10 @@ function renderEventDetails(data) {
   if (source) hero.append(source);
   details.append(hero);
 
-  replaceList($("event-matches"), event.matches, (match) => {
-    const item = createElement("li", undefined, "match-card");
-    const title = data.championships.find((championship) => championship.id === match.titleId);
-    if (title) item.append(createBadge(`Титул: ${title.name}`, "accent"));
-
-    const sides = createElement("p", undefined, "match-card__sides");
-    match.participantIds.map((id) => findWrestler(data, id)).filter(Boolean).forEach((wrestler, index) => {
-      if (index) sides.append(createElement("span", " vs ", "muted"));
-      const link = createWrestlerLink(wrestler);
-      if (match.winnerIds.includes(wrestler.id)) link.classList.add("is-winner");
-      sides.append(link);
-    });
-    item.append(sides);
-
-    if (event.status === "upcoming") {
-      const rumor = match.confirmationStatus === "rumor";
-      item.append(createBadge(rumor ? "Слух, не подтверждено официально" : "Подтверждённый матч", rumor ? "muted" : "ok"));
-    } else {
-      const winners = match.winnerIds.map((id) => findWrestler(data, id)?.name).filter(Boolean);
-      item.append(createElement("p", match.result || (winners.length ? `Победитель: ${winners.join(", ")}` : "Результат: нет данных")));
-    }
-    const link = createSourceLink(match);
-    if (link) item.append(link);
-    return item;
-  }, event.status === "upcoming"
-    ? { title: "Матчи ещё не объявлены", text: "Карта появится после официального анонса." }
-    : { title: "Результаты матчей не добавлены", text: "Они публикуются после проверки по официальному источнику." });
+  replaceList($("event-matches"), event.matches, (match) => createMatchItem(match, event, data), {
+    title: noMatchesText(event),
+    text: event.status === "cancelled" ? "" : "Карта и результаты публикуются только по официальному источнику."
+  });
 }
 
 /* ---------- новости ---------- */

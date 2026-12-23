@@ -200,12 +200,12 @@ export function createChampionshipCard(championship, data, { detailed = false } 
   return item;
 }
 
-// Событие со статусом upcoming, дата которого уже прошла, — данные устарели: не выдаём его за будущее.
+// Событие со статусом upcoming, дата которого уже прошла, — данные устарели: не выдаём его ни за будущее, ни за завершённое.
 export function eventPhase(event) {
   if (event.status === "upcoming") {
     return event.startsAt && event.startsAt.slice(0, 10) < todayIso() ? "stale" : "upcoming";
   }
-  return "completed";
+  return event.status === "cancelled" ? "cancelled" : "completed";
 }
 
 // "10 – 11 апреля 2027 г." для многодневных событий (поле endsAt), иначе обычная дата.
@@ -217,12 +217,62 @@ export function eventDateLabel(event) {
   return end && !Number.isNaN(end.getTime()) && event.endsAt !== event.startsAt ? formatter.formatRange(start, end) : formatter.format(start);
 }
 
-const phaseLabels = { upcoming: "Предстоит", completed: "Завершено", stale: "Дата прошла — результаты не добавлены" };
+export const phaseLabels = {
+  upcoming: "Upcoming", completed: "Completed", cancelled: "Cancelled", stale: "Дата прошла — статус не обновлён"
+};
 
-export function createEventCard(event) {
+export function createPhaseBadge(event) {
+  const phase = eventPhase(event);
+  return createBadge(phaseLabels[phase], phase === "upcoming" ? "ok" : phase === "cancelled" ? "accent" : "muted");
+}
+
+// Один матч. Победители и результат выводятся только у завершённого события.
+export function createMatchItem(match, event, data) {
+  const item = createElement("li", undefined, "match-card");
+  const title = data.championships.find((championship) => championship.id === match.titleId);
+  if (title) item.append(createBadge(`Титул: ${title.name}`, "accent"));
+  const completed = event.status === "completed";
+  const winners = completed ? match.winnerIds.filter((id) => match.participantIds.includes(id)) : [];
+
+  const sides = createElement("p", undefined, "match-card__sides");
+  match.participantIds.forEach((id, index) => {
+    if (index) sides.append(createElement("span", " vs ", "muted"));
+    const wrestler = findWrestler(data, id);
+    if (!wrestler) {
+      sides.append(createElement("span", "Участник вне каталога", "muted"));
+      return;
+    }
+    const link = createWrestlerLink(wrestler);
+    if (winners.includes(id)) link.classList.add("is-winner");
+    sides.append(link);
+  });
+  if (!match.participantIds.length) sides.append(createElement("span", "Участники не объявлены", "muted"));
+  item.append(sides);
+
+  if (event.status === "upcoming") {
+    const rumor = match.confirmationStatus === "rumor";
+    item.append(createBadge(rumor ? "Слух, не подтверждено официально" : "Подтверждённый матч", rumor ? "muted" : "ok"));
+  } else if (event.status === "cancelled") {
+    item.append(createElement("p", "Матч не состоялся: событие отменено", "muted"));
+  } else {
+    const names = winners.map((id) => findWrestler(data, id)?.name).filter(Boolean);
+    if (names.length) item.append(createElement("p", `${names.length > 1 ? "Победители" : "Победитель"}: ${names.join(", ")}`, "match-card__winner"));
+    if (match.result) item.append(createElement("p", match.result));
+    if (!names.length && !match.result) item.append(createElement("p", "Результат: нет данных", "muted"));
+  }
+  const link = createSourceLink(match);
+  if (link) item.append(link);
+  return item;
+}
+
+export function noMatchesText(event) {
+  if (event.status === "upcoming") return "Матчи ещё не объявлены";
+  return event.status === "cancelled" ? "Событие отменено, матчей нет" : "Результаты матчей не добавлены";
+}
+
+export function createEventCard(event, data) {
   const item = createElement("li", undefined, "event-card");
   item.id = `event-${event.id}`;
-  const phase = eventPhase(event);
 
   const date = createElement("div", undefined, "event-card__date");
   const parsed = event.startsAt ? new Date(`${event.startsAt.slice(0, 10)}T12:00:00`) : null;
@@ -244,12 +294,24 @@ export function createEventCard(event) {
   const badges = createElement("p", undefined, "badge-row");
   badges.append(createBadge(promotionLabel(event.promotion)));
   if (event.brand) badges.append(createBadge(event.brand, "brand"));
-  badges.append(createBadge(phaseLabels[phase], phase === "upcoming" ? "ok" : "muted"));
+  badges.append(createPhaseBadge(event));
   body.append(heading, createElement("p", `${eventDateLabel(event)} · ${place}`, "muted"), badges);
   const sourceLink = createSourceLink(event);
   if (sourceLink) body.append(sourceLink);
 
   item.append(date, body);
+  // data передаётся на странице событий: там карточка раскрывает матчи и участников.
+  if (data) {
+    if (event.matches.length) {
+      const details = createElement("details", undefined, "event-card__matches");
+      const list = createElement("ol", undefined, "match-list");
+      event.matches.forEach((match) => list.append(createMatchItem(match, event, data)));
+      details.append(createElement("summary", `Матчи (${event.matches.length})`), list);
+      item.append(details);
+    } else {
+      item.append(createElement("p", noMatchesText(event), "event-card__matches muted"));
+    }
+  }
   return item;
 }
 

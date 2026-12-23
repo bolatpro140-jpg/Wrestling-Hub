@@ -643,3 +643,12 @@ noscript .state-card { margin-bottom: 16px; }
 .faction-card__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .faction-card__mark { color: var(--color-orange); font-family: var(--font-heading); font-size: 3rem; font-weight: 700; letter-spacing: 0.08em; }
 .faction-card__description { margin: 0; color: var(--color-muted); }
+
+/* ---------- события: матчи в карточке ---------- */
+.event-list { align-items: start; }
+.event-card__matches { grid-column: 1 / -1; margin: 0; border-top: 1px solid var(--color-border); }
+p.event-card__matches { padding-top: 10px; }
+.event-card__matches summary { min-height: 40px; padding-top: 8px; cursor: pointer; font-weight: 700; }
+.event-card__matches .match-card { padding: 12px; background: var(--color-surface-2); }
+.event-card__matches .match-card:hover { transform: none; }
+.match-card__winner { color: var(--color-ok); font-weight: 700; }

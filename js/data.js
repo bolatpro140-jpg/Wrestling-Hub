@@ -77,6 +77,9 @@ function validateRecord(name, record, label) {
   if (name === "events") {
     record.matches ??= [];
     record.venue ??= {};
+    if (!["upcoming", "completed", "cancelled"].includes(record.status)) {
+      throw new Error(`${label}: status должен быть upcoming, completed или cancelled`);
+    }
     record.matches.forEach((match, index) => {
       const matchLabel = `${label}.matches[${index}]`;
       validateSource(match, matchLabel);
