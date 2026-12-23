@@ -681,61 +681,79 @@ function renderNews(data) {
 /* ---------- сравнение ---------- */
 
 function renderCompare(data) {
+  const form = $("compare-form");
   const first = $("compare-first");
   const second = $("compare-second");
   const output = $("compare-result");
-  if (!first || !second || !output) return;
+  if (!form || !first || !second || !output) return;
 
   const wrestlers = [...data.wrestlers].sort((a, b) => a.name.localeCompare(b.name, "ru"));
-  const params = new URLSearchParams(location.search);
-  [first, second].forEach((select) => {
-    select.add(new Option("— выберите —", ""));
-    wrestlers.forEach((wrestler) => select.add(new Option(wrestler.name, wrestler.id)));
-  });
-  first.value = findWrestler(data, params.get("a")) ? params.get("a") : "";
-  second.value = findWrestler(data, params.get("b")) ? params.get("b") : "";
+  const pickers = [
+    { select: first, search: $("compare-first-search") },
+    { select: second, search: $("compare-second-search") }
+  ];
 
-  const titlesOf = (wrestler) => (data.index.activeTitlesByWrestler.get(wrestler.id) ?? []).map(({ championship }) => championship.name);
+  // Поиск сужает список в select; единственное совпадение выбирается сразу.
+  function fillOptions({ select, search }) {
+    const query = search.value.trim().toLocaleLowerCase("ru");
+    const selected = select.value;
+    const matches = wrestlers.filter((w) => `${w.name} ${w.realName ?? ""}`.toLocaleLowerCase("ru").includes(query));
+    select.replaceChildren(new Option(matches.length ? "— выберите —" : "Никого не найдено", ""));
+    matches.forEach((w) => select.add(new Option(w.name, w.id)));
+    if (query && matches.length === 1) select.value = matches[0].id;
+    else if (matches.some((w) => w.id === selected)) select.value = selected;
+  }
+
+  function showHint(text) {
+    output.replaceChildren(createElement("p", text, "state-card"));
+  }
+
+  const historyOf = (wrestler) => data.championships.flatMap((championship) => championship.reigns
+    .filter((reign) => reign.championIds.includes(wrestler.id))
+    .map((reign) => `${championship.name}: ${reign.endedAt == null
+      ? `действующий чемпион, ${reign.startedAt ? `с ${formatDate(reign.startedAt)}` : "дата завоевания неизвестна"}`
+      : `${formatDate(reign.startedAt)} – ${formatDate(reign.endedAt)}`}`));
+
   const rows = [
-    ["Бренд", (w) => (w.brands?.length ? w.brands.join(", ") : null)],
     ["Промоушен", (w) => promotionLabel(w.promotion)],
+    ["Бренд", (w) => w.brands?.join(", ")],
+    ["Статус", (w) => (w.status && w.status !== "unknown" ? statusNames[w.status] : null)],
+    ["Чемпионства, подтверждённые в базе", (w) => {
+      const count = data.index.reignCountByWrestler.get(w.id);
+      return count ? String(count) : "записей в базе нет";
+    }],
+    ["Карьерные достижения", (w) => w.careerHighlights],
+    ["История титулов", (w) => historyOf(w)],
+    ["О карьере", (w) => w.bio],
+    ["Настоящее имя", (w) => w.realName],
+    ["Дата дебюта", (w) => (w.debutDate ? formatDate(w.debutDate) : null)],
     ["Рост", (w) => w.heightImperial],
     ["Вес", (w) => (w.weightLbs ? `${w.weightLbs} lbs` : null)],
     ["Родной город", (w) => w.hometown],
     ["Фирменный приём", (w) => w.signatureMove],
-    ["Текущие титулы", (w) => (titlesOf(w).length ? titlesOf(w) : "нет в базе")],
-    ["Достижения", (w) => (w.careerHighlights?.length ? w.careerHighlights : null)],
     ["Проверено", (w) => formatDate(w.verifiedAt)]
   ];
 
   function valueCell(value) {
     const cell = createElement("td");
-    if (Array.isArray(value)) {
+    if (Array.isArray(value) && value.length) {
       const list = createElement("ul", undefined, "compare-list");
       value.forEach((text) => list.append(createElement("li", text)));
       cell.append(list);
     } else {
-      cell.textContent = value || "Нет данных";
-      if (!value) cell.className = "muted";
+      const known = typeof value === "string" && value;
+      cell.textContent = known || "Нет данных";
+      if (!known) cell.className = "muted";
     }
     return cell;
   }
 
-  function update() {
+  function compare() {
     const a = findWrestler(data, first.value);
     const b = findWrestler(data, second.value);
-    output.replaceChildren();
-
-    const next = new URLSearchParams();
-    if (a) next.set("a", a.id);
-    if (b) next.set("b", b.id);
-    updateUrl(next);
-
-    if (!a || !b || a.id === b.id) {
-      const hint = createElement("p", a && b ? "Выберите двух разных рестлеров." : "Выберите двух рестлеров, чтобы сравнить их.", "state-card");
-      output.append(hint);
-      return;
-    }
+    if (!a || !b) return showHint("Выберите двух рестлеров и нажмите Compare.");
+    if (a.id === b.id) return showHint("Выберите двух разных рестлеров.");
+    updateUrl(new URLSearchParams({ a: a.id, b: b.id }));
 
     const table = createElement("table", undefined, "compare-table");
     table.append(createElement("caption", `Сравнение: ${a.name} и ${b.name}`, "visually-hidden"));
@@ -745,7 +763,8 @@ function renderCompare(data) {
     [a, b].forEach((wrestler) => {
       const cell = createElement("th");
       cell.scope = "col";
-      cell.append(createAvatar(wrestler.name, "avatar"), createWrestlerLink(wrestler));
+      cell.dataset.brand = brandKey(wrestler.brands?.[0]);
+      cell.append(createPhoto(wrestler, "avatar compare-photo"), createWrestlerLink(wrestler));
       headRow.append(cell);
     });
     head.append(headRow);
@@ -754,23 +773,54 @@ function renderCompare(data) {
       const valueA = read(a);
       const valueB = read(b);
       const row = createElement("tr");
-      if (JSON.stringify(valueA) !== JSON.stringify(valueB)) row.className = "is-different";
       const th = createElement("th", label);
       th.scope = "row";
       row.append(th, valueCell(valueA), valueCell(valueB));
       body.append(row);
     });
     table.append(head, body);
-    output.append(table);
+    const note = createElement("p", "Победитель не определяется: объективного критерия для этого нет. Число чемпионств учитывает только титульные периоды, уже внесённые в базу, и не равно всей карьере.", "muted compare-note");
+    output.replaceChildren(table, note);
   }
 
-  first.addEventListener("change", update);
-  second.addEventListener("change", update);
-  $("compare-swap")?.addEventListener("click", () => {
-    [first.value, second.value] = [second.value, first.value];
-    update();
+  function selectionChanged() {
+    updateUrl(new URLSearchParams());
+    showHint("Выберите двух рестлеров и нажмите Compare.");
+  }
+
+  pickers.forEach((picker) => {
+    fillOptions(picker);
+    picker.search.addEventListener("input", () => {
+      const before = picker.select.value;
+      fillOptions(picker);
+      if (picker.select.value !== before) selectionChanged();
+    });
+    picker.select.addEventListener("change", selectionChanged);
   });
-  update();
+
+  const params = new URLSearchParams(location.search);
+  if (findWrestler(data, params.get("a"))) first.value = params.get("a");
+  if (findWrestler(data, params.get("b"))) second.value = params.get("b");
+
+  form.addEventListener("submit", (event) => { event.preventDefault(); compare(); });
+  $("compare-reset").addEventListener("click", () => {
+    pickers.forEach((picker) => {
+      picker.search.value = "";
+      picker.select.value = "";
+      fillOptions(picker);
+    });
+    selectionChanged();
+  });
+  $("compare-swap").addEventListener("click", () => {
+    const [a, b] = [first.value, second.value];
+    pickers.forEach((picker) => { picker.search.value = ""; fillOptions(picker); });
+    first.value = b;
+    second.value = a;
+    if (output.querySelector(".compare-table")) compare();
+  });
+
+  if (first.value && second.value) compare();
+  else showHint("Выберите двух рестлеров и нажмите Compare.");
 }
 
 /* ---------- глобальный поиск ---------- */

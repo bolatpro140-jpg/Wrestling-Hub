@@ -50,11 +50,23 @@
   <main id="main-content" class="compare-page">
     <noscript><p class="state-card">Для работы сайта нужен включённый JavaScript.</p></noscript>
     <h1>Сравнение рестлеров</h1>
-    <p class="page-lead">Показываются только подтверждённые данные справочника. Отличающиеся строки подсвечены.</p>
-    <form class="compare-page__form" id="compare-form" aria-label="Выбор рестлеров">
-      <div class="form-field"><label for="compare-first">Первый рестлер</label><select id="compare-first" name="a"></select></div>
-      <div class="form-field"><label for="compare-second">Второй рестлер</label><select id="compare-second" name="b"></select></div>
-      <button id="compare-swap" class="button button--ghost compare-page__swap" type="button">⇄ Поменять местами</button>
+    <p class="page-lead">Показываются только подтверждённые данные справочника.</p>
+    <form class="compare-page__form" id="compare-form" aria-label="Выбор рестлеров" novalidate>
+      <fieldset class="compare-picker">
+        <legend>Первый рестлер</legend>
+        <div class="form-field"><label for="compare-first-search">Поиск по имени</label><input id="compare-first-search" type="search" autocomplete="off" placeholder="Начните вводить имя"></div>
+        <div class="form-field"><label for="compare-first">Из каталога</label><select id="compare-first"></select></div>
+      </fieldset>
+      <fieldset class="compare-picker">
+        <legend>Второй рестлер</legend>
+        <div class="form-field"><label for="compare-second-search">Поиск по имени</label><input id="compare-second-search" type="search" autocomplete="off" placeholder="Начните вводить имя"></div>
+        <div class="form-field"><label for="compare-second">Из каталога</label><select id="compare-second"></select></div>
+      </fieldset>
+      <div class="compare-page__actions">
+        <button class="button" type="submit">Compare</button>
+        <button id="compare-reset" class="button button--ghost" type="button">Reset</button>
+        <button id="compare-swap" class="button button--ghost" type="button">⇄ Поменять местами</button>
+      </div>
     </form>
     <div id="compare-result" class="compare-result" aria-live="polite"></div>
   </main>

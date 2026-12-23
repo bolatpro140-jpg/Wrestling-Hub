@@ -418,14 +418,12 @@ main > p { color: var(--color-muted); }
 /* ---------- сравнение ---------- */
 
 .compare-page__form { display: grid; gap: 12px; margin: 20px 0; padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
-.compare-page__swap { justify-self: start; }
 .compare-table { width: 100%; border-collapse: collapse; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
 .compare-table th, .compare-table td { padding: 12px 14px; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
 .compare-table thead th { background: var(--color-surface-2); font-family: var(--font-heading); font-size: 1.4rem; }
 .compare-table thead th a { margin-left: 10px; color: var(--color-text); }
 .compare-table thead th .avatar { width: 40px; height: 40px; font-size: 1rem; vertical-align: middle; }
 .compare-table tbody th { color: var(--color-muted); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-.compare-table .is-different td { background: rgb(255 138 61 / 8%); }
 .compare-list { margin: 0; padding-left: 18px; }
 
 /* ---------- состояния ---------- */
@@ -483,7 +481,7 @@ main > p { color: var(--color-muted); }
 @media (min-width: 600px) {
   .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .hero { padding: 40px 36px; }
-  .compare-page__form { grid-template-columns: 1fr 1fr auto; align-items: end; }
+  .compare-page__form { grid-template-columns: 1fr 1fr; }
 }
 
 @media (min-width: 768px) {
@@ -600,4 +598,20 @@ noscript .state-card { margin-bottom: 16px; }
 @media (min-width: 600px) {
   .profile-figure { width: 220px; flex: none; }
   .profile-figure .profile-photo { height: 264px; }
+}
+
+/* ---------- сравнение: выбор и фото ---------- */
+.compare-picker { display: grid; min-width: 0; gap: 10px; margin: 0; padding: 0; border: 0; }
+.compare-picker legend { margin-bottom: 8px; font-family: var(--font-heading); font-size: 1.3rem; font-weight: 700; text-transform: uppercase; }
+.compare-page__actions { display: flex; grid-column: 1 / -1; flex-wrap: wrap; gap: 8px; }
+.compare-table { table-layout: fixed; }
+.compare-table thead th { text-align: center; }
+.compare-table thead th .compare-photo { display: grid; width: 112px; height: 136px; margin: 0 auto 8px; border-radius: var(--radius-card); font-size: 2.4rem; }
+.compare-table thead th img.compare-photo { display: block; object-fit: cover; object-position: top; }
+.compare-table thead th a { display: block; margin: 0; }
+.compare-table__corner, .compare-table tbody th { width: 24%; }
+.compare-note { max-width: 75ch; font-size: 0.9rem; }
+@media (max-width: 639px) {
+  .compare-table tbody th { width: auto; }
+  .compare-table thead th .compare-photo { width: 84px; height: 104px; font-size: 1.8rem; }
 }
